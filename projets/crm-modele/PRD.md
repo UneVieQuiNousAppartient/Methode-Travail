@@ -384,7 +384,7 @@ bord multi-clients.
 
 ## 8. À trancher (Camille)
 
-Chaque question a une réponse recommandée ; un « oui » de Camille la rend décidée.
+**Décidé le 2026-11-30 : Camille a dit « oui à tout »** — chaque réponse recommandée ci-dessous est une décision. Les « [à confirmer] » restent à préciser au chantier concerné.
 
 | # | Question | Réponse recommandée |
 |---|---|---|
