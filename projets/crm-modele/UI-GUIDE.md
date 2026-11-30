@@ -237,7 +237,7 @@ Page `maquette-*` au chantier concerné, supprimée avant la PR. Une version ord
 | Réglages › Équipe (liste + invitation + lien non parti) | 2 |
 | Mon compte › Sécurité | 2 |
 | Composant d'état (refus, module éteint, session expirée) | 2 |
-| Thème appliqué à la palette d'exemple (admin + une page publique), avec le tableau de contraste | 6 |
+| Thème appliqué à la palette d'exemple (admin + une page publique), avec le tableau de contraste | 4 |
 | Portail : accueil, factures, soumission à accepter (téléphone surtout) | 5 |
 
 ## 7. À trancher (nouveaux points seulement)
