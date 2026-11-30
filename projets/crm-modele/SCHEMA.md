@@ -324,6 +324,8 @@ où ajouter le client. Toute nouvelle table du modèle évite d'en ajouter de no
 
 ## 9. À trancher (nouveaux points seulement)
 
+
+**Décidé le 2026-11-30 : Camille a dit « oui à tout »** — chaque réponse recommandée ci-dessous est une décision.
 | # | Question | Réponse recommandée |
 |---|---|---|
 | N1 | Les tables du kit gardent-elles leurs noms (`team_allowlist`, `subject_access_log`…) ou prennent-elles `vsw_` ? | **Préfixe `vsw_`** pour toutes (même logique que Q5) : aucune collision possible le jour où VSW, dans la base partagée avec CSF, passera aux comptes (Q3). Coût : quelques noms à changer dans le code du kit |
