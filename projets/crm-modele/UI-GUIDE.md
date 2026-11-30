@@ -242,6 +242,8 @@ Page `maquette-*` au chantier concerné, supprimée avant la PR. Une version ord
 
 ## 7. À trancher (nouveaux points seulement)
 
+**Décidé le 2026-11-30 : Camille a dit « oui à tout »** — chaque réponse recommandée ci-dessous est une décision.
+
 | # | Question | Réponse recommandée |
 |---|---|---|
 | U1 | Le thème sombre est-il proposé aux clients ? | **Non au départ** : thème clair seulement par copie ; le sombre demanderait un second jeu de couleurs et de mesures de contraste |
