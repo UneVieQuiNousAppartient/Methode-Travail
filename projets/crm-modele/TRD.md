@@ -476,6 +476,8 @@ un projet jetable [à faire au ch. 4].
 
 ### 10.3 À trancher (nouveaux points seulement)
 
+**Décidé le 2026-11-30 : Camille a dit « oui à tout »** — chaque réponse recommandée ci-dessous est une décision.
+
 | # | Question | Réponse recommandée |
 |---|---|---|
 | T1 | Ajouter `vitest` (développement seulement) pour faire tourner les tests du kit tels quels ? | **Oui.** Réécrire ≈ 40 fichiers de tests du kit pour `node --test` coûte plus cher ; rien ne part en ligne |
