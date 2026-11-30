@@ -13,8 +13,8 @@ questions décidées : Q1-Q16, N1-N7, T1-T10, U1-U5) · **Rédigé par :** agent
 3. **14 phases**, chacune = une session, une PR en brouillon, `qa-agent` (Opus) en dernier.
 4. **Coût total estimé (chantiers 1 à 5) : ≈ 4,2 M jetons (fourchette 3,3-5,4 M) — palier gros** : accord de Camille
    avant chaque chantier. ⚠ **Au-dessus du BRIEF** (≈ 1,9-3,1 M pour les chantiers 1 à 5) : écart expliqué au § 4.
-5. **Lignes estimées (ensemble) : ≈ +14 000 / −9 000**, dont ≈ 6 000 lignes **recopiées** (SQL de VSW, code du kit) et
-   non écrites à neuf.
+5. **Lignes estimées (ensemble) : ≈ +16 000 / −8 600**, dont ≈ 5 500 lignes **recopiées** (SQL de VSW, code du kit) et
+   non écrites à neuf ; les −8 600 sont surtout le module stagiaires, l'ancien design et le contenu de VSW.
 
 Conventions de ce plan :
 - **Dépôts** : *Modèle* = `CRM-Modele` (privé, Q1) · *Méthode* = `Methode-Travail` · *MOBOU* = copie de MOBOU (nom du
@@ -29,9 +29,9 @@ Conventions de ce plan :
   modèle (TRD § 8.2 : `tsc`, `eslint`, `npm test`, `vitest run`, `next build`, `check-rules`, `check-secrets-suivis`,
   `inventaire-marque`), puis `npm run e2e`.
 - Agents (inventaire du modèle) : `data-agent` (migrations, RLS, requêtes), `ux-agent` (écrans, maquettes),
-  `ai-agent` (registre IA), `securite`, `qa-agent`, `revue-integration` — **tous Opus** (code, revues). Le code serveur
-  sans agent dédié (garde, routes, scripts) est fait par **l'agent principal, Opus**. Aucune phase n'écrit de contenu
-  pour un client : pas de Sonnet ; aucun contrôle confié à un agent Haiku (les contrôles mécaniques sont des scripts).
+  `securite`, `qa-agent`, `revue-integration` — **tous Opus** (code, revues). Le code serveur sans agent dédié (garde,
+  routes, scripts) est fait par **l'agent principal, Opus**. Aucune phase n'écrit de contenu pour un client : pas de
+  Sonnet ; aucun contrôle confié à un agent Haiku (les contrôles mécaniques sont des scripts).
 
 ---
 
@@ -66,7 +66,8 @@ Conventions de ce plan :
         `facturation` refusé (F5, règle gardée).
   - [ ] 1.1-4 Restes « module éteint » fermés : liens `/avis` des courriels, `/api/admin/data` (M6).
   - [ ] 1.1-5 `MODELE-VERSION.json` présent (M8) ; `ia: false` → boutons IA grisés « IA non configurée » (S9).
-  - [ ] 1.1-6 `npm run verify` vert ; aucun test existant affaibli (75 fichiers de VSW, moins ceux des stagiaires).
+  - [ ] 1.1-6 Offre Vercel de l'équipe relevée (R3, T7) ; décision sur `/api/cron/rdv` notée.
+  - [ ] 1.1-7 `npm run verify` vert ; aucun test existant affaibli (75 fichiers de VSW, moins ceux des stagiaires).
 - **Revues :** `qa-agent`.
 - **Accords de Camille :** création du dépôt privé `CRM-Modele` (0 $).
 - **Agents :** agent principal (Opus) ; skills `tache`, `nouveau-crm`, `simplify`, `tech-debt`.
@@ -119,7 +120,7 @@ Conventions de ce plan :
 - **Critères d'acceptation :**
   - [ ] 1.3-1 Base vide + migrations dans l'ordre = aucune erreur, en CI (M4, O1).
   - [ ] 1.3-2 Aucune table sans règle d'accès (équivalent local de `get_advisors` sécurité) (M4).
-  - [ ] 1.3-3 Semences sans texte de VSW ; catalogue vide, aucun prix (M3, F2 « aucun prix semé »).
+  - [ ] 1.3-3 Semences sans texte de VSW ; catalogue vide, aucun prix (M3, F2).
   - [ ] 1.3-4 Toutes les règles de relance **éteintes** à l'installation (S5).
   - [ ] 1.3-5 Formulaire rempli deux fois avec le même courriel = une fiche, deux entrées, une tâche « Rappeler » (S1,
         S3) — test sur base locale.
@@ -160,7 +161,7 @@ Conventions de ce plan :
   - [ ] 2.1-5 Codes de secours : 10, montrés une fois, un code usé ne marche plus, session d'une heure (A5).
   - [ ] 2.1-6 Chaque écriture laisse une ligne au journal avec l'auteur `member:<uuid>` ; action hors catalogue = test
         rouge (A8). Chaque ouverture de fiche → journal d'accès (A9).
-  - [ ] 2.1-7 `check-rules` échoue sur une route d'admin sans `garde` (essai volontaire).
+  - [ ] 2.1-7 `check-rules` échoue sur une route d'admin sans `garde` (essai volontaire) ; CSP vérifiée (R10).
   - [ ] 2.1-8 Base de zéro + nouvelles migrations vertes en CI ; aucune table sans RLS.
 - **Revues :** `securite` (accès + schéma), puis `qa-agent`.
 - **Accords :** plan de la phase (authentification : accord avant la première ligne, règle du projet).
@@ -191,7 +192,7 @@ Conventions de ce plan :
         confiance de tous ses appareils (A4).
   - [ ] 2.2-4 Inviter crée le compte et envoie le lien ; expiré après 7 jours, renvoyable ; lien montré une seule fois
         si le courriel ne part pas (A7, Q15).
-  - [ ] 2.2-5 Changer un rôle, retirer un membre (mot « retirer » tapé) ; dernier `admin` protégé (A10, G4).
+  - [ ] 2.2-5 Changer un rôle, retirer un membre (mot « retirer » tapé) ; dernier `admin` protégé (A10, G4, G6).
   - [ ] 2.2-6 Google Agenda, PDF, CSV et autorisation du connecteur marchent avec les comptes (R2).
   - [ ] 2.2-7 Ville des appareils **non** affichée (U4) ; contraste et clavier conformes (UI-GUIDE § 5).
 - **Revues :** `securite`, puis `qa-agent`.
@@ -286,7 +287,7 @@ Conventions de ce plan :
   GitHub de l'export → invitations des 2 comptes → courriel d'essai → essai de restauration dans un projet jetable.
 - **Migrations :** toutes celles du modèle à `v0.2.0`, **appliquées par Camille seulement**.
 - **Tests :** Playwright de contrôle après déploiement (connexion, Aujourd'hui, fiche, `/contact`) ; premier battement
-  de l'export ; essai de pause de la base gratuite à surveiller (R8).
+  de l'export ; pause de la base gratuite surveillée (R8).
 - **Critères d'acceptation :**
   - [ ] 4.3-1 Deux comptes (la cliente et Camille, `admin`, Q6) se connectent avec leur double vérification ; aucun autre
         compte (B1, B2).
@@ -322,7 +323,7 @@ Conventions de ce plan :
   - [ ] 3.1-2 Avant chaque création : quoi, où, coût mensuel estimé, puis « oui » (N3, O4).
   - [ ] 3.1-3 Reprise sans doublon (N3) ; secrets neufs jamais affichés (N4).
   - [ ] 3.1-4 Liste de contrôle finale et liste « à recevoir du client » produites (N5).
-  - [ ] 3.1-5 Essai à blanc sur un client fictif : copie créée jusqu'à l'étape 1, `verify` et inventaire à 0 (N5) ;
+  - [ ] 3.1-5 Essai à blanc sur un client fictif : copie créée jusqu'à l'étape 1, `verify` et inventaire à 0 (N2, N5) ;
         dépôt d'essai supprimé ensuite avec accord.
 - **Revues :** `securite` (secrets), `qa-agent`.
 - **Accords :** création du dépôt d'essai (0 $) et sa suppression.
@@ -335,7 +336,7 @@ Conventions de ce plan :
 - **Fichiers :** Modèle : `scripts/comparer-modele.mjs` (adapté de `comparer-methode.mjs`, liste `A_ADAPTER`),
   `.gitattributes` (`merge=ours` sur `src/config/**`, thème, contenu, `CLAUDE.md`, `docs/`, `DEMARRAGE.json`),
   `scripts/session-start.sh` (pose le pilote), `CHANGELOG.md` (« Passer de X à Y ») ; Méthode :
-  `.claude/skills/modele-a-jour/SKILL.md` (patron de `methode-a-jour`), `REGISTRE.md` ; option U4 : section « remonter
+  `.claude/skills/modele-a-jour/SKILL.md` (patron de `methode-a-jour`), `REGISTRE.md` ; U4 : section « remonter
   une correction » (`git cherry-pick` vers une branche du modèle).
 - **Migrations :** aucune ; la PR liste les nouveaux fichiers de `supabase/migrations/` (U3).
 - **Tests d'abord :** `node --test` de `comparer-modele.mjs` (fichier du client modifié des deux côtés → signalé, pas
@@ -387,13 +388,13 @@ Conventions de ce plan :
   `e2e/portail.spec.ts` ; maquettes `maquette-*` supprimées avant la PR.
 - **Migrations :** aucune nouvelle.
 - **Tests d'abord :** Playwright (téléphone surtout) : invitation à usage unique, connexion + TOTP, listes, PDF fait par
-  le serveur (N6), acceptation **une seule** facture d'acompte même en double clic (F5), demande d'effacement → tâche
+  le serveur (N6), acceptation = **une seule** facture d'acompte même en double clic (F5), demande d'effacement → tâche
   pour l'`admin` (C6) ; module éteint → `/espace` en 404 et bouton absent (C7) ; membre sur `/espace` → « Cet espace
   est réservé aux clients ».
 - **Critères d'acceptation :**
   - [ ] 5.2-1 Invitation depuis la fiche seulement, lien à usage unique, jamais de mot de passe envoyé (C1).
   - [ ] 5.2-2 Double vérification obligatoire, appareil de confiance 30 jours (C2, Q10).
-  - [ ] 5.2-3 Factures (PDF, solde) et soumissions (accepter) du client seulement (C3, F6) ; rendez-vous (C4).
+  - [ ] 5.2-3 Factures (PDF, solde) et soumissions (accepter) du client seulement (C3, F6) ; rendez-vous (C4, R4).
   - [ ] 5.2-4 Coordonnées et demandes d'accès ou d'effacement passent par le serveur (C6).
   - [ ] 5.2-5 Module éteint : `/espace` en 404, bouton absent (C7) ; logo du client seul (U5).
 - **Revues :** `securite` (portail complet), `qa-agent`.
@@ -406,10 +407,10 @@ Conventions de ce plan :
 - **But :** prouver le portail sur une vraie base avant de l'allumer chez un client.
 - **Dépôts :** Modèle (étiquette `v1.1.0`) ; MOBOU (PR de mise à jour par `modele-a-jour`).
 - **Étapes :** revue `securite` ciblée (T9 : session dans le navigateur à revoir), `get_advisors`, tests A/B rejoués
-  contre la base de MOBOU par Camille ; si Camille et la cliente le veulent : `portail: true` dans MOBOU.
+  contre la base de MOBOU ; si Camille et la cliente le veulent : `portail: true` dans MOBOU.
 - **Migrations :** `0501`, `0502` sur la base de MOBOU, **par Camille**.
 - **Critères d'acceptation :**
-  - [ ] 5.3-1 `securite` et `get_advisors` sans alerte avant d'allumer (C, PRD § 4.7).
+  - [ ] 5.3-1 `securite` et `get_advisors` sans alerte avant d'allumer (PRD § 4.7, dernier critère).
   - [ ] 5.3-2 Mise à jour arrivée dans MOBOU par PR brouillon (U1).
 - **Revues :** `securite`, `revue-integration`, `qa-agent`.
 - **Accords :** migrations en production ; allumage du portail chez MOBOU (décision distincte).
@@ -439,7 +440,7 @@ Conventions de ce plan :
 | **Total chantiers 1-5** | | **≈ 4,2 M** (3,3-5,4 M) | **gros** | | |
 
 Graphe : `1.1 → {1.2 ∥ 1.3} → 2.1 → {2.2 ∥ 4.1} → 2.3 → 4.2 → 4.3 → {3.1 ∥ 3.2} → 5.1 → 5.2 → 5.3`
-(5.1 peut démarrer dès 2.3 ; on le garde après le chantier 3 pour suivre l'ordre du BRIEF).
+(5.1 pourrait démarrer dès 2.3 ; on le garde après le chantier 3 pour suivre l'ordre du BRIEF).
 
 ## 4. Total comparé au BRIEF — ⚠ écart au-delà de 50 %
 
@@ -471,8 +472,8 @@ la phase 5.3 à la demande réelle d'un client (−150 k maintenant) ; (c) repor
 | Paire | Pourquoi c'est sans risque |
 |---|---|
 | 1.2 (`ux-agent` + principal, `src/`) ∥ 1.3 (`data-agent`, `supabase/`) | Fichiers disjoints ; 1.3 vide les semences, 1.2 les textes du code |
-| 2.2 (`ux-agent`, écrans) ∥ 4.1 (principal, workflows et cron) | Seul point commun : `aujourdhui.ts` (4.1) — 2.2 n'y touche pas ; liste de fichiers comparée avant de lancer |
-| 3.1 (Méthode) ∥ 3.2 (Modèle) | Dépôts différents ; la skill `modele-a-jour` est la seule écriture commune (registre) : fusion à la fin |
+| 2.2 (`ux-agent`, écrans) ∥ 4.1 (principal, workflows et cron) | Seul point commun possible : `aujourdhui.ts` (4.1), que 2.2 ne touche pas ; listes de fichiers comparées avant de lancer |
+| 3.1 (Méthode) ∥ 3.2 (Modèle) | Dépôts différents ; seule écriture commune : `REGISTRE.md`, fusionnée à la fin |
 
 Tout le reste est en série. Deux branches parallèles = `revue-integration` avant la fusion de la seconde.
 
@@ -493,7 +494,7 @@ Tout le reste est en série. Deux branches parallèles = `revue-integration` ava
 |---|---|---|
 | Migrations VSW reprises sans relecture complète (R12) | Base de zéro en CI dès 1.3 ; `SCHEMA.md` § 10 relevé en 1.3 | Aucune base en ligne avant 4.3 : on corrige le fichier |
 | Navigations sans en-tête cassées par les comptes (R2) | Liens de 60 s + un test Playwright chacun (2.2) | Branche non fusionnée tant que les tests sont rouges |
-| Table du portail ouverte par erreur (R7) | Test statique + tests A/B + `securite` + `get_advisors` ; portail éteint par défaut | `portail: false` ; politiques retirées par la migration de retour écrite en tête de `0502` |
+| Table du portail ouverte par erreur (R7) | Test statique + tests A/B + `securite` + `get_advisors` ; portail éteint par défaut | `portail: false` ; retour arrière écrit en tête de `0502` |
 | Jeton de session volé par script (R10, T9) | CSP stricte vérifiée en 2.1 ; réexaminée en 5.3 | Passage à `@supabase/ssr` = nouvelle décision |
 | Base gratuite mise en pause, aucune sauvegarde (R8) | Contrôle quotidien, export hebdomadaire, restauration essayée (4.3) | Base payante pour ce client (accord) |
 | Offre Vercel : rappels toutes les 5 min refusés (R3, T7) | Vérifié en 1.1 ; sinon fondus dans le passage horaire | `vercel.json` |
@@ -506,10 +507,10 @@ Tout le reste est en série. Deux branches parallèles = `revue-integration` ava
 - **A12 / Q3** : passage du CRM de VSW aux comptes personnels — après MOBOU, chantier à part ; d'abord vérifier les
   réglages d'Auth de CSF (N3, R14).
 - **C5** : documents dans le portail (stockage ouvert au public) — 2e étape, règles du stockage testées à part.
-- **U5** : comparaison hebdomadaire automatique de toutes les copies. **N6** : fiche du client dans le CRM de VSW
-  (étape facultative de la commande, non testée ici). **P5** : prospects ajoutés chaque matin par le connecteur.
-- **S10 / S11** : anglais et modules éteints (avis, blogue, événements, clavardage) gardés éteints, non revérifiés au-delà
-  du test des interrupteurs.
+- **U5** (comparaison hebdomadaire de toutes les copies), **N6** (fiche du client dans le CRM de VSW, étape facultative
+  non testée ici), **P5** (prospects ajoutés chaque matin par le connecteur).
+- **S10 / S11** : anglais et modules éteints (avis, blogue, événements, clavardage) gardés éteints, vérifiés seulement
+  par le test des interrupteurs.
 - **G2** (Réglages › Marque) : non planifié ; **G3** (Réglages › Modules, lecture) : à glisser en 1.1 s'il reste du budget.
 - **Mesure O6** (≤ 300 k et ≤ 1 journée) : se fera sur la **copie suivante** après MOBOU, pas dans ce plan.
 - Entente de sous-traitance Loi 25 (Q4) : brouillon par Claude, relecture par un avocat `[à confirmer : qui]` — hors code,
