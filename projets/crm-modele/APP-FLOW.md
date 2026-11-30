@@ -26,8 +26,9 @@ garde ce principe.
 | Clients | Clients | Existe | S1 | employe |
 | Clients | Facturation (factures, soumissions, « Mon entreprise ») | Existe (module) | F1-F5 | gestionnaire |
 | Rapports | Santé de l'entreprise, Statistiques | Existe | A11 | admin / gestionnaire |
-| Réglages | Réglages (sections) | Existe, sections ajoutées | G1-G7 | gestionnaire (Équipe, Vie privée : admin) |
+| Réglages | Réglages (sections) | Existe, sections ajoutées | G1-G5, G7 | gestionnaire (Équipe, Vie privée : admin) |
 | hors menu | Tâches (toutes les tâches ouvertes) | Existe | S3 | employe |
+| hors menu (lien du nom du membre) | **Mon compte** : sécurité (application, appareils de confiance, codes de secours), clé du connecteur | Nouveau (remplace l'écran de double vérification commune) | G6, A4, A5, Q14 | **tous les rôles** (chacun son compte) |
 
 Vues de VSW gardées **éteintes** dans le modèle : Avis, Événements (et blogue, clavardage côté site). Stagiaires :
 retiré (Q8).
@@ -41,12 +42,11 @@ retiré (Q8).
 | IA (consignes, interrupteurs) | Existe | S9 |
 | Prospection | Existe (module) | P4 |
 | Agenda (connecter Google Agenda) | Existe (module) | R2 |
-| Connecteur Claude | Existe, à adapter aux comptes | S8, Q14 |
+| Connecteur Claude | Existe, à adapter aux comptes (la clé de chaque membre est dans Mon compte, § 3.13) | S8, Q14 |
 | **Marque** (aperçu) | Nouveau | G2 |
 | **Modules** (liste, lecture) | Nouveau | G3 |
 | **Équipe** (membres, rôles, invitations) | Nouveau | G4, A7, A10 |
 | **Vie privée** (accès, effacement, conservation, journaux) | Nouveau (l'effacement existe dans le code, sans écran dédié aux journaux) | G5, A8, A9 |
-| **Mon compte › Sécurité** (application, appareils, codes de secours) | Nouveau (remplace l'écran de double vérification commune) | G6, A4, A5 |
 
 ### 1.3 Entrée de l'équipe (nouveaux écrans)
 
@@ -244,13 +244,14 @@ pour tout rang sous `admin`.
 ### 3.12 Réglages › Marque et Modules (G2, G3)
 
 Lecture seule : nom, logo, couleurs, signataire ; liste des modules avec « allumé / éteint » et la phrase « Pour
-changer, demandez à Camille. » (le changement passe par la configuration et une PR). États : aucun.
+changer : Texte à recevoir. » (le changement passe par la configuration et une PR). États : aucun.
 
 ### 3.13 Mon compte › Sécurité (G6, A4, A5)
 
-Application d'authentification (remplacer : exige le code), appareils de confiance (« Oublier », « Oublier tous »),
+Hors de Réglages, ouvert à **tous** les rôles (`employe` compris) ; chacun ne voit que son compte. Application d'authentification (remplacer : exige le code), appareils de confiance (« Oublier », « Oublier tous »),
 codes de secours (« Régénérer » : anciens codes annulés, nouveaux affichés une seule fois), « Entrer le code
-maintenant » pour une session de confiance (avec Annuler). Mot de passe : changer.
+maintenant » pour une session de confiance (avec Annuler). Mot de passe : changer. Clé du connecteur Claude
+(Q14) : créer, voir la date du dernier usage, révoquer.
 
 ---
 
@@ -311,13 +312,14 @@ Claude résume tout dans un tableau → « Est-ce exact ? » → corrections →
 ### 5.2 Créations, chacune avec un accord
 
 Pour chaque étape, Claude affiche **quoi**, **où**, **coût mensuel estimé** (ou « 0 $ »), puis attend un « oui ». Un
-« non » saute l'étape, notée dans la liste finale.
+« non » saute l'étape, notée dans la liste finale. Ce tableau résume les 14 étapes de `TRD.md` § 2.4, qui fait foi
+(ordre, outil, accord de chaque étape).
 
 | # | Étape | Accord demandé |
 |---|---|---|
 | 1 | Dépôt GitHub privé depuis le modèle ; marque, modules, thème, version remplis ; première PR brouillon | « Je crée le dépôt privé <nom> dans votre organisation GitHub. 0 $. D'accord ? » |
-| 2 | Projet Supabase neuf (organisation à choisir) ; migrations ; `get_advisors` | Création du projet (coût selon le plan) ; **installation des migrations** : accord séparé (SQL appliqué en production par Camille seulement) |
-| 3 | Projet Vercel relié au dépôt ; variables **neuves** (secrets générés, jamais affichés) | Création du projet ; ajout d'un domaine, s'il y en a un |
+| 2 | Organisation Supabase au nom du client (à la main) ; projet Supabase neuf ; migrations ; `get_advisors` | Organisation : accord écrit (au nom de qui, transférable) ; création du projet (coût selon le plan) ; **migrations appliquées par Camille seulement**, Claude les prépare et vérifie ensuite (`get_advisors`) |
+| 3 | Projet Vercel relié au dépôt ; variables **neuves** (secrets générés, jamais affichés) | Création du projet ; ajout d'un domaine, s'il y en a un : accord écrit (qui l'achète, à quel nom) |
 | 4 | Domaine d'envoi Resend (SPF, DKIM, DMARC à poser chez le registraire) | Création du compte ou du domaine ; Claude donne les lignes DNS à copier |
 | 5 | Google Agenda (si module) : pas-à-pas du client OAuth | Aucune création par Claude : Camille suit le pas-à-pas |
 | 6 | Comptes de l'équipe : invitations (3.2) | Une confirmation pour la liste entière |

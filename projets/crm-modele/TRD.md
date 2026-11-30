@@ -1,7 +1,7 @@
 # TRD — CRM modèle (architecture technique)
 
-**Date :** 2026-11-30 · **Sources :** `BRIEF.md`, `PRD.md` (Q1-Q16 décidées), `APP-FLOW.md`, `SCHEMA.md` (N1-N7
-décidés) ; code lu en lecture seule dans le clone du CRM de Vie Solution Web (VSW) : `src/lib/admin-auth.ts`,
+**Date :** 2026-11-30 · **Sources :** `BRIEF.md`, `PRD.md` (Q1-Q16 décidées), `APP-FLOW.md`, `SCHEMA.md` (D1-D7
+décidées) ; code lu en lecture seule dans le clone du CRM de Vie Solution Web (VSW) : `src/lib/admin-auth.ts`,
 `src/config/modules.ts`, liste de `src/lib/` et `src/app/api/`, `vercel.json`, `package.json` ; kit TS
 (`kits/crm/ts/BRIQUE.md`, `package.json`, `src/lib/auth/team-session.ts`) ; `modele/scripts/comparer-methode.mjs`
 et la skill `methode-a-jour`. · **Rédigé par :** agent `solution-architect` (étape 6 de `nouveau-projet`) ·
@@ -36,7 +36,7 @@ Rien n'est partagé entre deux clients, sauf le code du modèle d'où ils vienne
 | `src/app/espace/**`, `src/app/api/espace/*` | Portail client (chantier 5) | **Neuf**, d'après la brique JS « espaces par rôle » traduite |
 | `src/app/(fr)/contact`, `/rdv`, `/soumission`, `/api/desabonnement`, `/api/formulaires`, `/api/rdv/*` | Pages et routes publiques gardées | **VSW** |
 | `src/lib/crm/`, `src/lib/facturation/`, `src/lib/appels/`, `src/lib/prospection/`, `src/lib/agenda*.ts`, `src/lib/rdv-*.ts`, `src/lib/mcp/` | Moteur, fiches, factures, poste d'appel, agenda, connecteur | **VSW** (texte neutre, marque lue dans `marque.ts`) |
-| `src/lib/auth/`, `src/lib/authz/`, `src/lib/audit/`, `src/lib/privacy/`, `src/lib/health/`, `src/lib/api/` (verrou, limites), `src/lib/archivage/`, `src/test-support/` | Comptes, rôles, double vérification, journaux, Loi 25, santé | **Kit TS** (`kits/crm/ts/src/lib/`), copié tel quel puis adapté aux tables `vsw_` (N1) |
+| `src/lib/auth/`, `src/lib/authz/`, `src/lib/audit/`, `src/lib/privacy/`, `src/lib/health/`, `src/lib/api/` (verrou, limites), `src/lib/archivage/`, `src/test-support/` | Comptes, rôles, double vérification, journaux, Loi 25, santé | **Kit TS** (`kits/crm/ts/src/lib/`), copié tel quel puis adapté aux tables `vsw_` (SCHEMA D1) |
 | `src/lib/admin-auth.ts`, `src/lib/admin/mfa.ts`, `src/lib/admin/mfa-store.ts` | Code partagé + TOTP maison | **VSW, retiré** au chantier 2 (§ 6.1) |
 | `src/config/marque.ts` | Nom, signataire (« il » / « elle »), coordonnées, couleurs, logo, préfixe des outils du connecteur, titres réservés | **VSW** (lots 1, 2, 4, 7) + champs neufs |
 | `src/config/modules.ts` | Interrupteurs des modules | **VSW** + interrupteurs neufs (§ 1.2) |
@@ -89,7 +89,7 @@ tout disparaît (`tests/modules.test.mjs`, étendu).
 
 ### 1.3 `src/config/marque.ts`
 Champs ajoutés aux lots déjà faits : `signataire.genre` (`'il' | 'elle'`, PRD M7), `prefixeOutils` (préfixe des
-outils du connecteur, Q5, ex. `mobou_`), `nomApplicationAuth` (nom affiché dans l'application d'authentification ;
+outils du connecteur, Q5, ex. `cliente_`), `nomApplicationAuth` (nom affiché dans l'application d'authentification ;
 alimente `MFA_ISSUER`), `titresReserves` (liste lue par `check-rules`, ex. « CPA »), `fuseau` (`America/Toronto` par
 défaut [à vérifier au chantier 1 : nom utilisé par VSW]). Aucun texte inventé : un champ vide affiche « Texte à
 recevoir » ou « [à confirmer] ».
@@ -110,12 +110,16 @@ recevoir » ou « [à confirmer] ».
 - **Portail** (ch. 5) : `/api/espace/me`, `/api/espace/factures/pdf`, `/api/espace/soumissions/accepter`,
   `/api/espace/demande` (accès / effacement → tâche pour l'`admin`).
 - **Connecteur** : `/api/mcp` et `/api/mcp/oauth/*` (VSW), adaptés aux clés par membre (§ 6.3).
+- **Planifiées** : `/api/cron/tick`, `/api/cron/rdv` (§ 2.2) et `/api/cron/battement` (fin de l'export hebdomadaire,
+  § 8.4), toutes avec `Bearer <CRON_SECRET>`.
+- **Portail, côté équipe** (ch. 5) : « Inviter au portail » depuis la fiche (PRD C1) et mise à jour des coordonnées
+  du client (PRD C6, par le Serveur) ; noms des routes `[à confirmer au chantier 5]`.
 
 ### 2.2 Tâches planifiées
 | Tâche | Où | Fréquence | Remarque |
 |---|---|---|---|
-| Passage horaire `/api/cron/tick` | `vercel.json` (VSW : minute 20 de chaque heure) | 1 h | Relances, factures du 1er, rappels, soumissions expirées, IA, prospection, conservation, purge des compteurs (kit `purgeSharedCounters`) ; verrou `vsw_claim_job_lock` ; battement `cron_heartbeats` (`tick`) |
-| Rappels de rendez-vous `/api/cron/rdv` | `vercel.json` (VSW : toutes les 5 min) | 5 min | Module `rendezvous` ; battement `rdv`. **Voir risque R3** (offre Vercel) |
+| Passage horaire `/api/cron/tick` | `vercel.json` (VSW : minute 20 de chaque heure) | 1 h | Relances, factures du 1er, rappels, soumissions expirées, IA, prospection, conservation, purge des compteurs (kit `purgeSharedCounters`) ; verrou `vsw_claim_job_lock` ; battement `vsw_cron_heartbeats` (`tick`) |
+| Rappels de rendez-vous `/api/cron/rdv` | `vercel.json` (VSW : toutes les 5 min) | 5 min | Module `rendezvous` ; battement `rdv`. **Voir risque RT3** (offre Vercel) |
 | Export de la base | GitHub Actions de la copie | 1 semaine | § 8.4 ; battement `export_hebdo` |
 | Contrôle de santé | GitHub Actions de la copie | 1 jour | Appelle la route de santé ; un échec envoie le courriel d'échec de GitHub à Camille (§ 8.5) |
 
@@ -151,14 +155,14 @@ si la ressource existe déjà (aucun doublon, PRD N3).
 | 2 | Organisation Supabase **au nom du client** (transférable) | **À la main** (le connecteur Supabase ne crée pas d'organisation) [à vérifier au chantier 3] | — |
 | 3 | Projet Supabase (région Canada recommandée, § 7) | Connecteur Supabase (`get_cost` puis `confirm_cost`, `create_project`) | « oui » avec le coût affiché |
 | 4 | Réglages d'Auth : inscriptions publiques fermées, « Confirm email » activé, limites de débit, durée des liens d'invitation | **À la main**, liste à cocher | — |
-| 5 | Migrations installées dans l'ordre, puis `get_advisors` (sécurité et performance) | Connecteur Supabase (`apply_migration`) | **accord séparé** (SQL en production : Camille seulement) |
+| 5 | Migrations installées dans l'ordre, puis `get_advisors` (sécurité et performance) | **Par Camille seulement** (SQL en production) ; Claude prépare la liste des fichiers dans l'ordre, puis vérifie (`get_advisors`, lecture) | Camille les applique lui-même |
 | 6 | Projet Vercel relié au dépôt, équipe de Camille ; variables **neuves** (script) ; domaine s'il y en a un | Connecteur Vercel + script | « oui » (coût marginal affiché) |
 | 7 | Clé de service Supabase copiée dans Vercel | **À la main** par Camille (tableau de bord → `vercel env add`) ; jamais dans la conversation | — |
 | 8 | Domaine d'envoi Resend ; lignes DNS (SPF, DKIM, DMARC) à poser chez le registraire | **À la main** (aucun connecteur Resend) ; Claude donne les lignes à copier | « oui » si un plan payant est nécessaire |
 | 9 | Google Agenda (module) : client OAuth **du client** | **À la main**, pas-à-pas | — |
 | 10 | Clé IA (module `ia`) : espace de travail Anthropic du client + limite de dépense (§ 3.3) | **À la main** | « oui » avec le plafond |
 | 11 | Comptes de l'équipe : invitations | Admin de la copie | une confirmation pour la liste |
-| 12 | Export hebdomadaire et contrôle de santé : secrets GitHub de la copie | Script (`gh secret set`, valeur par l'entrée standard) | « oui » |
+| 12 | Export hebdomadaire et contrôle de santé : secrets GitHub de la copie | Script (`gh secret set`, valeur par l'entrée standard) pour les secrets générés ; **adresse de connexion de la base copiée à la main par Camille** (T8), jamais dans la conversation | « oui » |
 | 13 | Fiche du client dans le CRM de VSW (facultatif) | Connecteur de VSW, aperçu puis « confirme » | « confirme » |
 | 14 | Liste de contrôle et liste « à recevoir du client » | Skill | — |
 
@@ -182,7 +186,7 @@ PRD N4) ; les empreintes vivent dans `DEMARRAGE.json`, jamais les valeurs.
   appliquée en silence.
 - **Script `scripts/comparer-modele.mjs`** (adapté de `comparer-methode.mjs`, Node seul, lecture seule) : avant la
   fusion, résume en mots simples « N corrections, M nouvelles migrations, fichiers en conflit » ; liste
-  `A_ADAPTER` = chemins propres au client. Sert aussi à U4 (remonter une correction d'une copie vers le modèle, par
+  `A_ADAPTER` = chemins propres au client. Sert aussi à PRD U4 (remonter une correction d'une copie vers le modèle, par
   `git cherry-pick` sur une branche du modèle).
 - **Migrations** : la PR liste les nouveaux fichiers de `supabase/migrations/` ; Camille les applique (jamais la CI).
 - Skill **`modele-a-jour`** (sur le patron de `methode-a-jour`) : lire la version, lire le CHANGELOG entre les deux,
@@ -244,12 +248,14 @@ modèle plus coûteux = décision de Camille, écrite dans le registre avec sa r
 
 ## 4. Outils (services tiers)
 
-Aucun service nouveau par rapport à VSW. Coût par copie, mensuel, à confirmer pour MOBOU :
+Aucun service nouveau par rapport à VSW. Coût par copie, mensuel, à confirmer pour la première cliente.
+**Total : ≈ 0 à 15 $ US par mois au départ** (plans gratuits) **et jusqu'à ≈ 45 $ US par mois avec Supabase Pro et
+Resend Pro** (même chiffre que le BRIEF et le PRD) :
 
 | Service | Pourquoi | Coût par copie | Note |
 |---|---|---|---|
 | **GitHub** (dépôt privé, Actions) | Code, PR, CI, export hebdomadaire, contrôle de santé | 0 $ (minutes d'Actions incluses [à vérifier au ch. 4 : quota du compte]) | `gh` déjà configuré |
-| **Supabase** (Postgres, Auth, RLS) | Base, comptes, double vérification TOTP | Gratuit (MOBOU) ou ≈ 25 $ US (Pro) | Une organisation par client ; base gratuite : pas de sauvegarde, pause après inactivité (R5) |
+| **Supabase** (Postgres, Auth, RLS) | Base, comptes, double vérification TOTP | Gratuit (première cliente) ou ≈ 25 $ US (Pro) | Une organisation par client ; base gratuite : pas de sauvegarde, pause après inactivité (RT8) |
 | **Vercel** (équipe de Camille) | Hébergement, Cron | ≈ 0 $ de plus par projet si l'équipe est déjà payante [à vérifier au ch. 1 : offre de l'équipe] | Région des fonctions : Montréal si offerte (§ 7) |
 | **Resend** | Courriels (accusés, relances, invitations) | Gratuit sous le seuil de l'offre [à vérifier] ; sinon ≈ 20 $ US | Un domaine d'envoi par client ; par `fetch`, sans SDK |
 | **Google Agenda** (OAuth du client) | Créneaux libres, événements + Meet | 0 $ | Jeton chiffré dans `vsw_settings` |
@@ -270,10 +276,11 @@ maison) devient inutile si l'inscription Supabase fournit le code QR [à vérifi
 - **Réglages** du client : `vsw_settings` (adresse postale, adresse d'alerte, jeton Google chiffré, consignes IA).
   Configuration du code : `src/config/` (marque, modules, IA). Rien de propre au client dans une migration.
 - **Cache** : sorties IA stockées (§ 3.2) ; aucun cache partagé externe (pas de Redis). Compteurs de limites :
-  `rate_limit_hits` (empreintes, kit).
-- **Journaux** : `vsw_admin_audit_log` (qui a fait quoi, 24 mois), `subject_access_log` (qui a ouvert quelle fiche,
-  12 mois), `cron_heartbeats` (santé), journaux d'exécution de Vercel (détails techniques, jamais de courriel ni de
-  secret dans les messages). Durées : N7, `[à confirmer]`.
+  `vsw_rate_limit_hits` (empreintes, kit).
+- **Journaux** : `vsw_admin_audit_log` (qui a fait quoi, 24 mois), `vsw_subject_access_log` (qui a ouvert quelle
+  fiche, 12 mois), `vsw_cron_heartbeats` (santé), journaux d'exécution de Vercel (détails techniques, jamais de
+  courriel ni de secret dans les messages). Durées : SCHEMA D7, `[à confirmer]`.
+- Toutes les tables du kit prennent le préfixe `vsw_` (SCHEMA D1) ; les fichiers de migration du kit gardent leur nom.
 - **Navigateur** : session Supabase de l'équipe ou du client (§ 6.1) ; témoin `httpOnly` « appareil de confiance »
   (empreinte seule en base). Aucun témoin publicitaire ; statistiques de visite sans témoin (VSW).
 - **Sauvegardes** : base gratuite → export hebdomadaire chiffré (§ 8.4).
@@ -309,7 +316,7 @@ confiance par témoins signés. Personne n'est identifié : le journal écrit «
 6. **Navigations sans en-tête** (le jeton ne suit pas un lien ni une redirection) : départ vers Google
    (`/api/admin/google/connecter`), PDF et export CSV, page d'autorisation du connecteur. Solution : appel `fetch`
    authentifié qui rend un **lien à usage unique de 60 s** (signé, lié au membre), puis navigation ; ou téléchargement
-   en mémoire pour PDF et CSV. Retour de Google : l'`état` OAuth signé porte le membre (R2).
+   en mémoire pour PDF et CSV. Retour de Google : l'`état` OAuth signé porte le membre (RT2).
 7. **Retraits** : `src/lib/admin-auth.ts`, `src/lib/admin/mfa.ts`, `mfa-store.ts`, routes `login`/`mfa`/`logout`,
    `ADMIN_ACCESS_CODE`, clés `admin_totp_*` (`0209`). `ADMIN_SECRET` gardé seulement s'il signe encore autre chose
    [à vérifier au ch. 2]. Le mode « mot de passe partagé » du kit (`ADMIN_TOKEN_MODE_LOCAL`) reste permis **en
@@ -359,7 +366,7 @@ VSW gardée). Réglages › Connecteur Claude : liste de **mes** clés, « Révo
 
 ## 7. Conformité
 
-- **Loi 25** : chaque client est responsable, Camille est sous-traitante (entente écrite par client, Q4, brouillon
+- **Loi 25** : chaque client est responsable, Camille est sous-traitant (entente écrite par client, Q4, brouillon
   « à faire relire ») ; une base par client ; journal d'accès et journal des actions ; effacement (empreinte
   **d'abord**, adresses de l'équipe exclues, factures gardées le temps fiscal `[à confirmer]`) ; conservation limitée
   (`RETENTION_MONTHS` obligatoire) ; registre des incidents tenu par Camille (hors code). **Hébergement** : projet
@@ -372,7 +379,7 @@ VSW gardée). Réglages › Connecteur Claude : liste de **mes** clés, « Révo
   modèle tant que le client n'a pas approuvé les textes.
 - **Contenu IA destiné à un client** : toujours un brouillon relu par un humain (§ 3.3). Client du **secteur
   financier** : agent `conformite-agent` (AMF) sur les textes, scripts et invites de la copie avant la mise en ligne.
-  **Titres réservés** : `marque.titresReserves` lu par `check-rules` (ex. MOBOU : jamais « CPA » ni « comptable
+  **Titres réservés** : `marque.titresReserves` lu par `check-rules` (ex. la première cliente : jamais « CPA » ni « comptable
   professionnel agréé »).
 - **Aucune donnée personnelle dans les dépôts** (modèle, méthode) : les réponses de la commande « nouveau client »
   vont dans la copie privée et dans la base.
@@ -413,10 +420,11 @@ VSW gardée). Réglages › Connecteur Claude : liste de **mes** clés, « Révo
 
 ### 8.4 Export hebdomadaire (base gratuite)
 Action GitHub hebdomadaire dans la copie : `supabase db dump` (outil en ligne de commande dans l'Action, pas une
-dépendance du projet) avec l'adresse de connexion en secret GitHub → fichier **chiffré par une clé publique** (la clé
+dépendance du projet) avec l'adresse de connexion en secret GitHub (copiée à la main par Camille, T8 ; jamais par
+le script ni par la conversation) → fichier **chiffré par une clé publique** (la clé
 privée reste chez Camille, hors ligne) → déposé à la destination choisie (Q12, `[à confirmer]`) — jamais par courriel,
 jamais dans le dépôt, jamais comme « artefact » de l'Action. Fin : appel de `/api/cron/battement` (Bearer
-`CRON_SECRET`) qui écrit `cron_heartbeats` (`export_hebdo`, succès ou échec). Échec ou battement de plus de 8 jours :
+`CRON_SECRET`) qui écrit `vsw_cron_heartbeats` (`export_hebdo`, succès ou échec). Échec ou battement de plus de 8 jours :
 alerte dans « Aujourd'hui » de l'`admin` et courriel d'échec de GitHub. Restauration essayée une fois par copie dans
 un projet jetable [à faire au ch. 4].
 
@@ -428,7 +436,7 @@ un projet jetable [à faire au ch. 4].
   vérification) : un « pas OK » fait échouer l'Action → courriel de GitHub à Camille. Aucun service de surveillance
   ajouté.
 - Journaux d'exécution de Vercel pour le diagnostic ; `get_advisors` après chaque migration ; CSP rapportée.
-- Plus tard (U5) : comparaison hebdomadaire de toutes les copies au modèle.
+- Plus tard (PRD U5) : comparaison hebdomadaire de toutes les copies au modèle.
 
 ---
 
@@ -440,7 +448,7 @@ un projet jetable [à faire au ch. 4].
 | ADR-2 | Session Supabase dans le navigateur + `Bearer` vers le serveur (forme du kit) | Kit déjà testé, aucune dépendance | Témoin `httpOnly` par `@supabase/ssr` : plus robuste contre le vol par script, mais dépendance neuve et kit à réécrire ; compensé par la CSP (T9) |
 | ADR-3 | Rôles appliqués **au serveur** (clé de service), tables fermées au navigateur ; portail seule exception, sous RLS testée | Comme VSW ; une seule porte à vérifier | RLS par rôle pour l'équipe : doublerait les règles, plus de risques d'oubli |
 | ADR-4 | Copies avec l'historique Git du modèle ; modèle à historique neuf ; mise à jour par `git merge` d'une étiquette + PR | Git fait la fusion à trois et montre les conflits ; outil reconnu | « Template » GitHub (perd l'historique, comparaison fichier par fichier seulement) ; paquet npm privé du code commun (trop lourd à maintenir pour une personne) |
-| ADR-5 | Noms techniques `vsw_` gardés partout (Q5, N1) ; seuls les noms visibles suivent la marque | Corrections de VSW applicables sans renommer | Renommer tables et dossiers |
+| ADR-5 | Noms techniques `vsw_` gardés partout (Q5, SCHEMA D1) ; seuls les noms visibles suivent la marque | Corrections de VSW applicables sans renommer | Renommer tables et dossiers |
 | ADR-6 | Plafond IA dur = limite de dépense d'un espace de travail Anthropic par client ; plafonds quotidiens dans le code | Aucune table ni code de facturation à écrire | Compteur mensuel maison (nouvelle table, `SCHEMA.md` à rouvrir) |
 | ADR-7 | Export et contrôle de santé par GitHub Actions | Vercel Cron ne peut pas lancer `pg_dump` ; rien à ajouter | Service de sauvegarde tiers ; base payante pour tous (choix du client) |
 | ADR-8 | Commande « nouveau client » = skill + script Node sans dépendance ; secrets posés par le script, hors conversation | Reprise sans doublon ; secrets jamais vus par l'IA | Tout par connecteurs (les valeurs passeraient par la conversation) ; outil d'infrastructure (Terraform) : trop lourd |
@@ -454,25 +462,25 @@ un projet jetable [à faire au ch. 4].
 ### 10.1 Écarts entre le code et les documents (en tête, constatés)
 | # | Constat | Conséquence | Proposition |
 |---|---|---|---|
-| R0 | `scripts/demarrer-projet.mjs` **n'existe pas** dans Methode-Travail | À écrire au chantier 3 (rien à reprendre) | § 2.4 |
-| R1 | `modules.ts` de VSW n'a ni `rendezvous`, ni poste d'appel / prospection, ni portail, ni IA ; il a `stagiaires` | Le PRD présente ces modules comme allumables | Compléter le fichier existant (§ 1.2, T3), pas en créer un autre |
-| R2 | Auth du kit en `Bearer` ; admin de VSW par témoin. Les navigations (Google OAuth, PDF, CSV, autorisation du connecteur) ne portent pas d'en-tête | Ces écrans casseraient au chantier 2 | Liens à usage unique de 60 s (§ 6.1, point 6) ; test Playwright de chacun |
-| R3 | `vercel.json` de VSW lance `/api/cron/rdv` toutes les 5 min | Une offre Vercel gratuite limite les tâches planifiées (une par jour) [à vérifier au ch. 1 : offre de l'équipe] | T7 |
-| R4 | Tests du kit en Vitest, ceux de VSW en `node --test` | Deux outils de test | T1 (Vitest en développement seulement) |
-| R5 | Pas de registre central des tâches IA chez VSW (constantes dans 9 fichiers) | Plafonds et modèles difficiles à régler par client | `src/config/ia.ts` (§ 3.1) |
-| R6 | `@supabase/supabase-js` : VSW `^2.98`, kit `2.118` ; `next` 16.4.2 / 16.4.3 | Écarts mineurs d'API possibles | Aligner sur la plus récente au chantier 1, `verify` vert |
+| RT0 | `scripts/demarrer-projet.mjs` **n'existe pas** dans Methode-Travail | À écrire au chantier 3 (rien à reprendre) | § 2.4 |
+| RT1 | `modules.ts` de VSW n'a ni `rendezvous`, ni poste d'appel / prospection, ni portail, ni IA ; il a `stagiaires` | Le PRD présente ces modules comme allumables | Compléter le fichier existant (§ 1.2, T3), pas en créer un autre |
+| RT2 | Auth du kit en `Bearer` ; admin de VSW par témoin. Les navigations (Google OAuth, PDF, CSV, autorisation du connecteur) ne portent pas d'en-tête | Ces écrans casseraient au chantier 2 | Liens à usage unique de 60 s (§ 6.1, point 6) ; test Playwright de chacun |
+| RT3 | `vercel.json` de VSW lance `/api/cron/rdv` toutes les 5 min | Une offre Vercel gratuite limite les tâches planifiées (une par jour) [à vérifier au ch. 1 : offre de l'équipe] | T7 |
+| RT4 | Tests du kit en Vitest, ceux de VSW en `node --test` | Deux outils de test | T1 (Vitest en développement seulement) |
+| RT5 | Pas de registre central des tâches IA chez VSW (constantes dans 9 fichiers) | Plafonds et modèles difficiles à régler par client | `src/config/ia.ts` (§ 3.1) |
+| RT6 | `@supabase/supabase-js` : VSW `^2.98`, kit `2.118` ; `next` 16.4.2 / 16.4.3 | Écarts mineurs d'API possibles | Aligner sur la plus récente au chantier 1, `verify` vert |
 
 ### 10.2 Risques techniques
 | # | Risque | Parade |
 |---|---|---|
-| R7 | Portail : une table lue par le navigateur sans politique restrictive, ou une colonne interne ouverte | Test statique (leçon 6) + tests A/B réels + `securite` + `get_advisors` avant d'allumer |
-| R8 | Base gratuite mise en pause après ≈ 7 jours de faible activité ; le passage horaire suffit-il ? [à vérifier au ch. 4] | Contrôle quotidien (§ 8.5) détecte la pause ; sinon base payante pour ce client |
-| R9 | Fusions du modèle qui touchent des fichiers modifiés par le client (hors `src/config/`) | `merge=ours` sur les chemins du client, conflits expliqués dans la PR, `comparer-modele.mjs` avant |
-| R10 | Jeton de session dans le navigateur volé par un script injecté | CSP stricte sans `unsafe-inline` pour les scripts [à vérifier au ch. 2 : CSP actuelle de VSW], aucun HTML non nettoyé |
-| R11 | Supabase Auth joignable en direct : le verrou du kit ne voit pas ces essais | Limites d'Auth réglées dans le tableau de bord (étape 4 du § 2.4, liste à cocher) |
-| R12 | Migrations VSW reprises sans relecture complète (`SCHEMA.md` § 10) | Base de zéro en CI dès le chantier 1 |
-| R13 | Coût de la copie suivante > 300 k jetons | Script et liste de contrôle ; coût réel noté au suivi de chaque copie |
-| R14 | Le passage de VSW aux comptes (Q3) dans la base partagée avec CSF | N3 décidé : vérifier les réglages d'Auth de CSF avant |
+| RT7 | Portail : une table lue par le navigateur sans politique restrictive, ou une colonne interne ouverte | Test statique (leçon 6) + tests A/B réels + `securite` + `get_advisors` avant d'allumer |
+| RT8 | Base gratuite mise en pause après ≈ 7 jours de faible activité ; le passage horaire suffit-il ? [à vérifier au ch. 4] | Contrôle quotidien (§ 8.5) détecte la pause ; sinon base payante pour ce client |
+| RT9 | Fusions du modèle qui touchent des fichiers modifiés par le client (hors `src/config/`) | `merge=ours` sur les chemins du client, conflits expliqués dans la PR, `comparer-modele.mjs` avant |
+| RT10 | Jeton de session dans le navigateur volé par un script injecté | CSP stricte sans `unsafe-inline` pour les scripts [à vérifier au ch. 2 : CSP actuelle de VSW], aucun HTML non nettoyé |
+| RT11 | Supabase Auth joignable en direct : le verrou du kit ne voit pas ces essais | Limites d'Auth réglées dans le tableau de bord (étape 4 du § 2.4, liste à cocher) |
+| RT12 | Migrations VSW reprises sans relecture complète (`SCHEMA.md` § 10) | Base de zéro en CI dès le chantier 1 |
+| RT13 | Coût de la copie suivante > 300 k jetons | Script et liste de contrôle ; coût réel noté au suivi de chaque copie |
+| RT14 | Le passage de VSW aux comptes (Q3) dans la base partagée avec CSF | SCHEMA D3 décidé : vérifier les réglages d'Auth de CSF avant |
 
 ### 10.3 À trancher (nouveaux points seulement)
 

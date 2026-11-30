@@ -1,62 +1,70 @@
 # CRM modèle — sommaire du projet
 
-**État au 2026-11-30 :** chaîne de documents terminée (skill `nouveau-projet`, étapes 1 à 11) ; aucun code écrit.
-Prochaine action : Camille tranche I1, I2 et la révision des écarts ci-dessous, puis donne (ou non) l'accord pour la
+**État au 2026-11-30 :** chaîne de documents terminée (skill `nouveau-projet`, étapes 1 à 11) ; I1 et I2 décidés ;
+révision unique des documents faite ; aucun code écrit. Prochaine action : Camille donne (ou non) l'accord pour la
 phase 1.1 du plan.
 
-## Documents (tous validés par Camille le 2026-11-30, sauf la section « À trancher » du plan)
+## Documents (tous validés par Camille le 2026-11-30)
 
 | Document | Contenu | Décisions |
 |---|---|---|
-| `BRIEF.md` | Problème, publics, périmètre, estimation initiale (≈ 2,3-3,8 M) | base VSW, tous les modules, une copie par client, MOBOU en premier |
+| `BRIEF.md` | Problème, publics, périmètre, estimation initiale (≈ 2,3-3,8 M) | base VSW, tous les modules, une copie par client, la première cliente en premier |
 | `PRD.md` | Fonctions par module, critères d'acceptation, Loi 25 / LCAP | Q1-Q16 (« oui à tout ») |
 | `APP-FLOW.md` | Écrans, états, parcours (équipe, portail, « nouveau client ») | — |
-| `SCHEMA.md` | Tables, règles d'accès, Loi 25, ordre des migrations | N1-N7 (« oui à tout ») |
+| `SCHEMA.md` | Tables, règles d'accès, Loi 25, ordre des migrations | D1-D7 (« oui à tout ») |
 | `TRD.md` | Architecture en 5 couches, ADR, commande « nouveau client », mises à jour des copies | T1-T10 (« oui à tout ») |
-| `UI-GUIDE.md` | Thème par client, écrans neufs, accessibilité (version allégée) | U1-U5 (« oui à tout ») |
-| `IMPLEMENTATION-PLAN.md` | 14 phases, ≈ 4,2 M (3,3-5,4 M), palier gros | **I1, I2 à trancher** |
+| `UI-GUIDE.md` | Thème par client, écrans neufs, accessibilité (version allégée) | V1-V5 (« oui à tout ») |
+| `IMPLEMENTATION-PLAN.md` | 14 phases, ≈ 4,2 M (3,3-5,4 M), palier gros ; 5.3 reportée | I1, I2 (décidés le 2026-11-30) |
 
 Étape 8 (Design System et maquettes sur Claude Design) : sautée, maquettes faites au chantier concerné (UI-GUIDE § 6).
 
-## À trancher
+## Décidé le 2026-11-30 (Camille : « oui à tout »)
 
-1. **I1** — écart de coût (≈ 4,2 M contre 1,9-3,1 M prévus pour les chantiers 1 à 5). Recommandé : accepter, et
-   reporter la phase 5.3 jusqu'à ce qu'un client demande le portail.
-2. **I2** — skill `nouveau-client` à la racine de Methode-Travail seulement. Recommandé : oui (et retirer du plan 3.1 la
-   modification de `modele/.claude/skills/REGISTRE.md`).
-3. **Révision unique des documents** (revue croisée `qa-agent`, 2026-11-30 : **aucun bloquant**, `VERDICT QA : OK`) —
-   9 écarts « à corriger » et 10 mineurs, listés ci-dessous. Recommandé : une passe de correction (≈ 60-100 k) avant la
-   phase 1.1.
-4. **Dépôt public** : Methode-Travail est public ; le nom « MOBOU Comptabilité Plus » y apparaît. Recommandé : le
-   remplacer par « la première cliente » dans ces documents, ou rendre le dépôt privé.
+1. **I1** — écart de coût accepté : ≈ 4,2 M (3,3-5,4 M) ; la phase 5.3 est reportée jusqu'à ce qu'un client demande le
+   portail (plan § 1, § 2 phase 5.3, § 3, § 4, § 9).
+2. **I2** — skill `nouveau-client` à la racine de Methode-Travail seulement ; la phase 3.1 ne modifie plus
+   `modele/.claude/skills/REGISTRE.md`.
+3. **Révision unique des documents** (revue croisée `qa-agent`, 2026-11-30 : aucun bloquant, `VERDICT QA : OK`) :
+   faite le 2026-11-30, une passe, écarts ci-dessous.
+4. **Nom de la cliente retiré** (dépôt public) : remplacé par « la première cliente » dans les 8 documents ;
+   une recherche du nom (insensible à la casse) dans `projets/crm-modele/` ne renvoie rien.
 
-## Écarts de la revue croisée
+## Écarts de la revue croisée (état après la révision du 2026-11-30)
 
 **À corriger**
-1. Identifiants en double : N1-N6 et U1-U5 désignent des fonctions (PRD) et des décisions (SCHEMA, UI-GUIDE) ; R1-R4
-   (PRD) et R0-R14 (TRD). Renommer les décisions (ex. D1-D7, V1-V5, RT0-RT14) et corriger les renvois du plan.
-2. Décision N1 (préfixe `vsw_` sur les tables du kit) non appliquée dans SCHEMA § 3, 5, 7, TRD § 5 et le plan
-   (`rate_limit_hits`, `mfa_*`, `subject_access_log`, `cron_heartbeats`) ; SCHEMA § 3 renvoie à « § 8 » au lieu de § 9.
-3. Décision N6 (PDF fait par le serveur) : retirer `vsw_emetteurs` ouverte au client (SCHEMA § 6.2).
-4. TRD § 2.4 étape 5 : migrations par le connecteur → **par Camille seulement** (comme SCHEMA, APP-FLOW, plan 4.3).
-5. « Mon compte » (sécurité, codes de secours, clé du connecteur) sous Réglages, interdit à l'`employe` : le sortir de
-   Réglages, ouvert à tous les rôles (APP-FLOW § 1.1-1.2, PRD, plan 2.1-3).
-6. Adresse de connexion de la base pour l'export (TRD § 2.4 étape 12, § 8.4) : copiée à la main par Camille (T8).
-7. Loi 25 : EFVP (transfert hors Québec : Vercel, Resend) à ajouter au PRD § 5 et aux accords de la phase 4.3.
-8. Accord avant la première ligne aussi pour les phases 2.2 (invitations) et 5.2 (porte du portail) — plan § 6.2.
-9. Phase 4.3 : étape Google Agenda (ou `rendezvous` éteint pour MOBOU) et accord pour les secrets GitHub.
+1. Identifiants en double — **corrigé** : décisions renommées D1-D7 (SCHEMA), V1-V5 (UI-GUIDE), risques RT0-RT14
+   (TRD) ; renvois mis à jour dans les 8 fichiers (les fonctions N…, U…, R… du PRD gardent leur nom ; un renvoi « R5 »
+   du TRD § 4 visait en fait la pause de la base : devenu RT8).
+2. Préfixe `vsw_` des tables du kit — **corrigé** : SCHEMA § 3, 5, 7, TRD § 2.2, § 5, § 8.4 et plan 4.1
+   (`vsw_rate_limit_hits`, `vsw_mfa_*`, `vsw_subject_access_log`, `vsw_cron_heartbeats`) ; noms de fichiers de
+   migration du kit inchangés ; renvoi de SCHEMA § 3 corrigé (§ 9, D1).
+3. `vsw_emetteurs` ouverte au client — **corrigé** : retirée du SCHEMA § 6.2, ajoutée aux tables jamais ouvertes (D6).
+4. Migrations par le connecteur — **corrigé** : TRD § 2.4 étape 5 et APP-FLOW § 5.2 : par Camille seulement, Claude
+   prépare et vérifie.
+5. « Mon compte » — **corrigé** : hors Réglages, ouvert à tous les rôles (APP-FLOW § 1.1, 1.2, 3.13 ; PRD G6 et
+   critère ; UI-GUIDE § 3.3 ; plan 2.1-3, 2.2, 2.2-8, 2.3).
+6. Adresse de connexion de la base — **corrigé** : copiée à la main par Camille (TRD § 2.4 étape 12, § 8.4, plan 4.3).
+7. EFVP — **corrigé** : PRD § 5, BRIEF § 5, accords et point d'arrêt de la phase 4.3.
+8. Accord avant la première ligne pour 2.2 et 5.2 — **corrigé** : plan § 6.2 et accords des deux phases.
+9. Phase 4.3 — **corrigé** : étape Google Agenda (ou `rendezvous` éteint, `[à confirmer avec la cliente]`) et accord
+   pour les secrets GitHub.
 
 **Mineurs**
-- Frais mensuels : BRIEF/PRD ≈ 0-15 $ US, TRD § 4 jusqu'à ≈ 45 $ US ; aligner.
-- APP-FLOW § 5.2 (7 étapes) contre TRD § 2.4 (14) ; accords écrits pour l'organisation Supabase et le domaine.
-- Restes « [à confirmer] » déjà tranchés : PRD A7 (7 jours, Q15), UI-GUIDE § 3.3 (ville : non, U4).
-- APP-FLOW § 3.12 : « demandez à Camille » → « Texte à recevoir ».
-- SCHEMA § 1 « trois exceptions » (deux listées) ; trou 0207-0208 ; ordre de la migration kit `0110`.
-- SCHEMA : `status` figé à 8 étapes contre colonnes réglables (PRD S2) ; lieu des scripts relus (P2).
-- TRD § 2.1 : routes `/api/cron/battement`, « Inviter au portail » (C1), coordonnées du client (C6).
-- Plan : critères manquants pour S1, S4, A10 ; 2.2-5 cite G6 à tort.
-- LCAP : test de reprise du consentement tacite (6 mois / 2 ans) à prévoir.
-- Registre des incidents Loi 25 : dire où il est tenu.
+- Frais mensuels — **corrigé** : ≈ 0-15 $ US au départ, jusqu'à ≈ 45 $ US avec Supabase Pro et Resend Pro (BRIEF, PRD,
+  TRD § 4).
+- APP-FLOW § 5.2 contre TRD § 2.4 — **corrigé** : le tableau est présenté comme résumé, le TRD fait foi ; accords
+  écrits pour l'organisation Supabase et le domaine ajoutés.
+- Restes « [à confirmer] » tranchés — **corrigé** : PRD A7 (7 jours, Q15), UI-GUIDE § 3.3 (pas de ville, V4).
+- APP-FLOW § 3.12 — **corrigé** (« Texte à recevoir »).
+- SCHEMA § 1, 0207-0208, `0110` — **corrigé** : « deux exceptions » ; 0207-0208 notés « numéros libres » ; ordre de
+  `0110` signalé `[à vérifier au chantier 1]` (renuméroter n'est pas tranché ici).
+- SCHEMA `status` et scripts relus — **non corrigé sur le fond : choix non tranché**, marqué `[à confirmer au
+  chantier 1]` (status) et ajouté au § 10 (lieu des scripts relus, P2).
+- TRD § 2.1 — **corrigé** : `/api/cron/battement` listée ; « Inviter au portail » (C1) et coordonnées (C6) ajoutées,
+  noms des routes `[à confirmer au chantier 5]`.
+- Plan — **corrigé** : critères 1.3-7 (S1), 2.2-9 (S4), 2.2-5 (A10 : adresse d'un membre) ; G6 retiré de 2.2-5.
+- LCAP — **corrigé** : test de reprise du consentement tacite (critère 1.3-8, PRD § 5).
+- Registre des incidents — **corrigé** : tenu par Camille, hors code (repris du TRD § 7 dans BRIEF et PRD).
 
 ## Coût réel de la chaîne (2026-11-30)
 

@@ -52,7 +52,7 @@ Fichiers propres à chaque copie (jamais écrasés par une mise à jour du modè
   (`--fs-*`, minimum 12 px), hauteurs `--btn-h` 44 px, `--field-h` 48 px, espacements, ombres.
 - **Police mono** `--font-mono` (JetBrains Mono) : sert aux codes et numéros, pas à la marque.
 - **Thème sombre** (`data-theme="dark"`) : reste disponible mais **non habillé** par client au départ ; une copie
-  qui le veut demande un second jeu de valeurs (voir § 7, U1).
+  qui le veut demande un second jeu de valeurs (voir § 7, V1).
 
 ### 1.4 Exemple : palette d'une cliente en tenue de livres (`ONBOARDING.md`)
 
@@ -162,8 +162,8 @@ marges de 16 px, clavier numérique pour les codes.
 
 ### 3.3 Mon compte › Sécurité
 
-Trois blocs : **Application d'authentification** (« Remplacer », exige le code actuel) ; **Appareils de confiance**
-(nom lisible du navigateur, ville approximative `[à confirmer : Loi 25, peut-on l'afficher ?]`, date d'expiration,
+Hors de Réglages, ouvert à **tous** les rôles (`employe` compris). Trois blocs : **Application d'authentification**
+(« Remplacer », exige le code actuel) ; **Appareils de confiance** (nom lisible du navigateur, **pas** de ville, V4 ; date d'expiration,
 « Oublier », « Oublier tous les appareils ») ; **Codes de secours** (« Il vous en reste 7. », « Régénérer » avec
 confirmation : anciens codes annulés). Plus « Changer le mot de passe ». Vide : « Aucun appareil de confiance. »
 
@@ -246,8 +246,8 @@ Page `maquette-*` au chantier concerné, supprimée avant la PR. Une version ord
 
 | # | Question | Réponse recommandée |
 |---|---|---|
-| U1 | Le thème sombre est-il proposé aux clients ? | **Non au départ** : thème clair seulement par copie ; le sombre demanderait un second jeu de couleurs et de mesures de contraste |
-| U2 | Quand la couleur du client échoue AA, qui décide de la nuance de remplacement ? | **Claude propose la nuance foncée la plus proche, le client l'accepte par écrit** ; la couleur d'origine reste pour le logo et les aplats |
-| U3 | Le client peut-il changer la police du texte courant ? | **Oui, une police de `next/font` (Google Fonts) seulement**, aucune police payante ni fichier fourni sans licence écrite |
-| U4 | Afficher la ville approximative des appareils de confiance ? | **Non** : nom du navigateur et date suffisent ; moins de renseignements personnels (Loi 25) |
-| U5 | Le portail porte-t-il le logo du client seul, ou aussi « propulsé par » le fournisseur ? | **Logo du client seul** ; mention du fournisseur dans les conditions d'utilisation seulement |
+| V1 | Le thème sombre est-il proposé aux clients ? | **Non au départ** : thème clair seulement par copie ; le sombre demanderait un second jeu de couleurs et de mesures de contraste |
+| V2 | Quand la couleur du client échoue AA, qui décide de la nuance de remplacement ? | **Claude propose la nuance foncée la plus proche, le client l'accepte par écrit** ; la couleur d'origine reste pour le logo et les aplats |
+| V3 | Le client peut-il changer la police du texte courant ? | **Oui, une police de `next/font` (Google Fonts) seulement**, aucune police payante ni fichier fourni sans licence écrite |
+| V4 | Afficher la ville approximative des appareils de confiance ? | **Non** : nom du navigateur et date suffisent ; moins de renseignements personnels (Loi 25) |
+| V5 | Le portail porte-t-il le logo du client seul, ou aussi « propulsé par » le fournisseur ? | **Logo du client seul** ; mention du fournisseur dans les conditions d'utilisation seulement |

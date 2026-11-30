@@ -25,7 +25,7 @@ compte (`anon`).
    double vérification, puis lit la base avec la clé de service. Les rôles sont donc appliqués **dans le serveur**
    (matrice du kit, refus par défaut), pas par la base.
 2. **Toutes les tables ont la règle d'accès allumée (RLS) et aucune permission pour `anon` ni `authenticated`**,
-   sauf trois exceptions écrites ci-dessous (disponibilités publiques, tables du portail, rien d'autre).
+   sauf deux exceptions écrites ci-dessous (disponibilités publiques, tables du portail, rien d'autre).
 3. **Seul le portail client (chantier 5) ouvre des tables au navigateur.** Chacune reçoit alors :
    (a) une règle « ce client ne voit que ses lignes » ; (b) la règle **restrictive** de double vérification
    (`mfa_session_ok()` du kit, `0105`) — leçon 6 de `LECONS.md` ; (c) des droits de lecture **par colonne**, pour
@@ -42,7 +42,7 @@ Toutes en `public`, RLS allumée, aucune politique : **Serveur seulement** (lect
 
 | Table | Origine | Colonnes principales | Notes |
 |---|---|---|---|
-| `vsw_leads` | VSW modifiée | `id uuid`, `name`, `email`, `phone`, `company`, `city`, `status` (8 étapes, `check`), `note`, `source`, `assigned_to text`, `next_action_at`, `last_contact_at`, `consent_at`, `consent_text`, `tags text[]`, `ai_summary jsonb`, `email_opt_out_at`, `email_opt_out_source`, `lang`, `page_arrivee`, `valeur_estimee`, `date_signature_prevue`, raison « perdu » | Index `lower(email)`, `status`, `next_action_at`. **Ajouts :** `owner_id uuid` → `auth.users` (responsable, pour le périmètre `employe`, PRD P6) ; `archived_at timestamptz` + index partiel (kit `0110`, si VSW n'a pas déjà sa colonne d'archivage [à vérifier au chantier 1]) ; `consent_version text` (PRD § 5 : texte versionné) |
+| `vsw_leads` | VSW modifiée | `id uuid`, `name`, `email`, `phone`, `company`, `city`, `status` (8 étapes, `check` ; PRD S2 veut des colonnes réglables : libellés et ordre réglables, valeurs stockées fixes, ou `check` retiré `[à confirmer au chantier 1]`), `note`, `source`, `assigned_to text`, `next_action_at`, `last_contact_at`, `consent_at`, `consent_text`, `tags text[]`, `ai_summary jsonb`, `email_opt_out_at`, `email_opt_out_source`, `lang`, `page_arrivee`, `valeur_estimee`, `date_signature_prevue`, raison « perdu » | Index `lower(email)`, `status`, `next_action_at`. **Ajouts :** `owner_id uuid` → `auth.users` (responsable, pour le périmètre `employe`, PRD P6) ; `archived_at timestamptz` + index partiel (kit `0110`, si VSW n'a pas déjà sa colonne d'archivage [à vérifier au chantier 1]) ; `consent_version text` (PRD § 5 : texte versionné) |
 | `vsw_lead_activities` | VSW gardée | `lead_id` → `vsw_leads` (cascade), `type`, `content`, `meta jsonb`, `author text` | `author` devient `member:<uuid>` (plus « admin ») |
 | `vsw_lead_tasks` | VSW modifiée | `lead_id` (cascade), `title`, `due_at`, `done_at`, `assigned_to text`, `created_by` | **Ajout** `owner_id uuid` → `auth.users` ; `assigned_to` gardé pour l'historique, plus écrit |
 | `vsw_outreach_drafts` | VSW gardée | `target_id`, `kind` (`first_reply`…), `subject`, `body`, `status`, `token_hash`, `expires_at`, `approved_by` | Brouillons à approuver |
@@ -60,7 +60,7 @@ Toutes en `public`, RLS allumée, aucune politique : **Serveur seulement** (lect
 | `vsw_mcp_oauth` | VSW modifiée | jetons du connecteur Claude | Une clé **par membre** (Q14, § 4.3) |
 | `vsw_page_views` | VSW gardée | chemin, date (aucune donnée personnelle) | Statistiques |
 | `vsw_avis`, `vsw_evenements`, `vsw_inscriptions`, `vsw_faq_suggestions`, `vsw_comments` | VSW gardée | — | Modules **éteints** (Q8) ; politiques publiques déjà retirées dans VSW, ne pas les recréer |
-| `vsw_rate_limits` | VSW gardée → retirée au ch. 2 | `key`, `window_start`, `count` | Remplacée par `rate_limit_hits` du kit (§ 3) ; la clé peut contenir une IP en clair [à vérifier au chantier 1] |
+| `vsw_rate_limits` | VSW gardée → retirée au ch. 2 | `key`, `window_start`, `count` | Remplacée par `vsw_rate_limit_hits` du kit (§ 3) ; la clé peut contenir une IP en clair [à vérifier au chantier 1] |
 
 **Formulaires du site** (`schema.sql`, tables **sans préfixe**) :
 
@@ -100,18 +100,19 @@ qu'aucun autre fichier ne dépende de `vsw_stages`, car l'ordre de `CREER-UNE-CO
 ## 3. Tables des comptes personnels (chantier 2, kit TS lot 2)
 
 Toutes : RLS allumée, **aucune politique**, `revoke all` pour `anon` et `authenticated` → **Serveur seulement**.
-Noms : voir § 8, point N1 (recommandé : préfixe `vsw_` comme le reste, Q5).
+Noms : préfixe `vsw_` sur toutes les tables du kit (§ 9, décision D1 ; même logique que Q5). Les fichiers de
+migration du kit gardent leur nom (`0101_rate_limits.sql`…).
 
-| Table (nom proposé) | Kit | Colonnes principales | Rôle |
+| Table | Kit | Colonnes principales | Rôle |
 |---|---|---|---|
-| `rate_limit_hits` | `0101` | empreinte HMAC de la clé, fenêtre, compte ; fonctions `hit_rate_limit`, `purge_rate_limit_hits` (`security definer`, `service_role` seul) | Verrou par compte et limites publiques ; remplace `vsw_rate_limits` |
+| `vsw_rate_limit_hits` | `0101` | empreinte HMAC de la clé, fenêtre, compte ; fonctions `hit_rate_limit`, `purge_rate_limit_hits` (`security definer`, `service_role` seul) | Verrou par compte et limites publiques ; remplace `vsw_rate_limits` |
 | `vsw_team_allowlist` (kit : `team_allowlist`) | `0103` + Neuve | `email` (normalisé, unique), `role` (`check` admin/gestionnaire/employe), `user_id` → `auth.users` (unique, set null). **Ajouts (Q15, A7) :** `prenom`, `invited_at`, `invited_by`, `invite_expires_at`, `accepted_at`, `removed_at` | Qui fait partie de l'équipe et à quel rang |
-| `mfa_trusted_devices`, `mfa_trusted_sessions` | `0105` | `token_hash` (SHA-256 seul), `expires_at` (30 jours), `revoked_at` ; session `reason` = `device` ou `backup_code` | Appareils de confiance ; fonction `mfa_session_ok()` (exécutable par `authenticated`, sert aux règles du portail) |
+| `vsw_mfa_trusted_devices`, `vsw_mfa_trusted_sessions` | `0105` | `token_hash` (SHA-256 seul), `expires_at` (30 jours), `revoked_at` ; session `reason` = `device` ou `backup_code` | Appareils de confiance ; fonction `mfa_session_ok()` (exécutable par `authenticated`, sert aux règles du portail) |
 | `vsw_admin_audit_log` | VSW **fusionnée** avec `0106` | `actor` (`member:<uuid>` ou `system:<nom>`, `check`), `actor_role`, `action` (`domaine.verbe`, catalogue fermé), `target_type`, `target_id`, `meta jsonb` (sans courriel ni secret), `ip`, `created_at` ; 3 index du kit | Journal « qui a fait quoi » (A8). La table existe déjà dans VSW : on **ajoute** `actor_role` et les contraintes du kit au lieu d'en créer une 2e |
-| `subject_access_log` | `0107` | `actor_user_id`, `actor_role`, `action` (`view`/`export`/`search`), `subject_type`, `subject_id`, `row_count`, `path` (sans `?#@`) | Journal d'accès Loi 25 (A9) |
+| `vsw_subject_access_log` | `0107` | `actor_user_id`, `actor_role`, `action` (`view`/`export`/`search`), `subject_type`, `subject_id`, `row_count`, `path` (sans `?#@`) | Journal d'accès Loi 25 (A9) |
 | `vsw_privacy_requests` | VSW **fusionnée** avec `0108` | `kind` (`access`/`erase`), `email_hash` (64 hex), `actor` (VSW : colonne `admin`, à renommer), `summary` ; **index unique sur l'empreinte pour `erase`** | Empreinte gardée **avant** l'effacement : la personne n'est jamais recontactée |
-| `mfa_backup_codes` | `0109` | `user_id`, empreinte HMAC, `used_at` [à vérifier au chantier 2] ; fonctions `consume_mfa_backup_code`, `replace_mfa_backup_codes` | 10 codes de secours par membre |
-| `cron_heartbeats` | `0111` | nom de la tâche, dernier battement, résultat | Santé du passage horaire **et** de l'export hebdomadaire (Q12) |
+| `vsw_mfa_backup_codes` | `0109` | `user_id`, empreinte HMAC, `used_at` [à vérifier au chantier 2] ; fonctions `consume_mfa_backup_code`, `replace_mfa_backup_codes` | 10 codes de secours par membre |
+| `vsw_cron_heartbeats` | `0111` | nom de la tâche, dernier battement, résultat | Santé du passage horaire **et** de l'export hebdomadaire (Q12) |
 
 **Non repris du kit :**
 - `0102` (désabonnement LCAP) : `vsw_leads` a déjà `email_opt_out_at` et `email_opt_out_source` avec la même liste
@@ -150,14 +151,14 @@ clients). Le lien d'invitation Supabase a sa propre durée, plus courte [à vér
 lien dans le projet] : « Renvoyer » fabrique un lien neuf tant que les 7 jours ne sont pas passés. Aucun mot de passe
 n'est jamais stocké ni envoyé par nous.
 
-### 4.5 Comment le CRM de VSW passera plus tard (Q3, après MOBOU)
+### 4.5 Comment le CRM de VSW passera plus tard (Q3, après la copie de la première cliente)
 1. Les mêmes migrations `0101`-`0111`, `0201`-`0209` sont rejouables sur la base de VSW (toutes idempotentes,
    noms préfixés `vsw_`). Les contraintes `check` du journal sont posées `not valid` sur les anciennes lignes
    (`actor = 'admin'`).
 2. Les anciennes écritures `assigned_to` / `author` en texte restent lisibles ; un script relie les noms connus à
    `owner_id` [à vérifier au moment de Q3].
 3. **⚠ Base partagée avec CSF** : Supabase Auth et ses réglages (inscriptions publiques, confirmation) sont **communs
-   au projet entier**. Voir § 9, point N3.
+   au projet entier**. Voir § 9, décision D3.
 
 ---
 
@@ -176,7 +177,7 @@ n'est jamais stocké ni envoyé par nous.
 | `vsw_avis`, `vsw_inscriptions` | nom, courriel (modules éteints) |
 | `vsw_team_allowlist`, `auth.users` | courriel, prénom des membres et des clients du portail |
 | `vsw_admin_audit_log` | `ip` |
-| `subject_access_log`, `vsw_privacy_requests`, `rate_limit_hits` | identifiants internes et **empreintes** seulement |
+| `vsw_subject_access_log`, `vsw_privacy_requests`, `vsw_rate_limit_hits` | identifiants internes et **empreintes** seulement |
 
 ### 5.2 Consentement
 `vsw_leads.consent_at`, `consent_text` et `consent_version` (ajout) remplis à chaque demande ; case jamais
@@ -195,15 +196,15 @@ le contrôle est-il dans le moteur ou dans `fn_vsw_lead_intake`].
 ### 5.4 Conservation (Q11)
 | Données | Durée | Comment |
 |---|---|---|
-| Fiches sans activité (et ce qui en dépend) | `RETENTION_MONTHS`, choisi par client `[à confirmer]` ; purge refusée si absent | Passage horaire ; dernière purge dans `cron_heartbeats` |
+| Fiches sans activité (et ce qui en dépend) | `RETENTION_MONTHS`, choisi par client `[à confirmer]` ; purge refusée si absent | Passage horaire ; dernière purge dans `vsw_cron_heartbeats` |
 | Factures, paiements, soumissions acceptées | Durée fiscale `[à confirmer]` | Jamais purgés par la conservation |
-| `subject_access_log` | `[à confirmer]` — proposé 12 mois | Purge du kit (L9) |
+| `vsw_subject_access_log` | `[à confirmer]` — proposé 12 mois | Purge du kit (L9) |
 | `vsw_admin_audit_log` | `[à confirmer]` — proposé 24 mois | Purge à ajouter |
-| `rate_limit_hits`, `mfa_trusted_sessions` expirées | 24 h / à l'échéance | `purge_rate_limit_hits` |
+| `vsw_rate_limit_hits`, `vsw_mfa_trusted_sessions` expirées | 24 h / à l'échéance | `purge_rate_limit_hits` |
 | `vsw_privacy_requests` (empreintes) | Tant que la copie existe | Sinon la personne pourrait être recontactée |
 
 ### 5.5 Export hebdomadaire (Q12)
-Aucune table : la tâche écrit son battement (`cron_heartbeats`, nom `export_hebdo`) ; un échec ou un battement de
+Aucune table : la tâche écrit son battement (`vsw_cron_heartbeats`, nom `export_hebdo`) ; un échec ou un battement de
 plus de 8 jours s'affiche dans « Aujourd'hui » de l'`admin`. **Destination `[à confirmer]` par Camille** ; jamais
 par courriel ni dans le dépôt. L'export contient des renseignements personnels : chiffré et à accès limité.
 
@@ -233,9 +234,9 @@ accepter une soumission passe par une route du Serveur (même règle que `/soumi
 | `vsw_paiements` | facture visible | date, montant (pour le solde) |
 | `vsw_soumissions`, `vsw_soumission_lignes` | compte ou fiche de l'appelant, soumission envoyée | numéro, dates, lignes, total, statut ; **jamais** le jeton public ni les notes internes |
 | `vsw_bookings` | `lead_id` de l'appelant | `start`, `duration_minutes`, `status`, `meet_link` |
-| `vsw_emetteurs` | toujours (une ligne) | nom, adresse, numéros de taxes (en-tête du PDF) — ou PDF fabriqué par le Serveur [à trancher au ch. 5] |
 
-**Jamais ouvertes au client :** `vsw_leads`, activités, tâches, étiquettes, brouillons, courriels, réglages,
+**Jamais ouvertes au client :** `vsw_emetteurs` (le PDF de facture, en-tête compris, est fabriqué par le Serveur,
+décision D6), `vsw_leads`, activités, tâches, étiquettes, brouillons, courriels, réglages,
 journaux. « Mes coordonnées » et « Demander mes données / l'effacement » passent par le Serveur (une tâche pour
 l'`admin`, PRD C6).
 
@@ -276,7 +277,7 @@ retraits se font dans des migrations à part.
 | 0107 | `0107_subject_access_log.sql` | kit | 2 |
 | 0108 | `0108_privacy_requests.sql` | kit adapté : `alter` de `vsw_privacy_requests` | 2 |
 | 0109 | `0109_mfa_backup_codes.sql` | kit | 2 |
-| 0110 | `0110_archivage.sql` | kit adapté à `vsw_leads` (ou sans objet) | 1 |
+| 0110 | `0110_archivage.sql` | kit adapté à `vsw_leads` (ou sans objet) ; appliquée au chantier 1, donc **avant** 0101-0109 malgré son numéro `[à vérifier au chantier 1 : l'outil de migration accepte-t-il cet ordre, sinon l'appliquer au chantier 2]` | 1 |
 | 0111 | `0111_cron_heartbeats.sql` | kit | 2 |
 | 0112 | — (numéro réservé) | kit, remplacé par 0203 | — |
 | 0201 | `0201_securite_formulaires.sql` | neuf : RLS + `revoke` sur les 4 formulaires | 1 |
@@ -285,6 +286,7 @@ retraits se font dans des migrations à part.
 | 0204 | `0204_retrait_stagiaires.sql` | neuf : `drop table if exists vsw_applications` | 1 |
 | 0205 | `0205_connecteur_par_membre.sql` | neuf : colonnes de `vsw_mcp_oauth` (§ 4.3) | 2 |
 | 0206 | `0206_rendezvous_sync.sql` | neuf : `sync_status` si absent | 1 |
+| 0207-0208 | — (numéros libres, aucune migration prévue) | — | — |
 | 0209 | `0209_retrait_code_partage.sql` | neuf (§ 4.1) | 2 |
 | 0501 | `0501_portail_acces.sql` | neuf (§ 6.1) | 5 |
 | 0502 | `0502_portail_regles.sql` | neuf (§ 6.2) : politiques, restrictives, droits par colonne | 5 |
@@ -294,7 +296,7 @@ retraits se font dans des migrations à part.
 |---|---|
 | Kit `leads` / `tasks` / `activities` ; VSW `vsw_leads` / `vsw_lead_tasks` / `vsw_lead_activities` | Garder les noms VSW (Q5) ; adapter le SQL du kit et poser `LCAP_LEADS_TABLE` |
 | Kit `admin_audit_log`, `privacy_requests` ; VSW `vsw_admin_audit_log`, `vsw_privacy_requests` (colonnes proches, `admin` ≠ `actor`) | **Fusion** : une seule table, forme du kit, nom VSW |
-| Kit `rate_limit_hits` (empreintes) ; VSW `vsw_rate_limits` (clé lisible) | Kit seul à la fin du chantier 2 |
+| Kit `vsw_rate_limit_hits` (empreintes) ; VSW `vsw_rate_limits` (clé lisible) | Kit seul à la fin du chantier 2 |
 | Kit `record_call_result` ; VSW `vsw_resultat_appel` | VSW gardée + périmètre (0203) |
 | Kit `owner_id uuid` ; VSW `assigned_to text` | Ajout de `owner_id`, `assigned_to` gardé en lecture |
 | Kit `0102`, `0104`, `0112` | Numéros réservés, jamais réutilisés |
@@ -328,13 +330,13 @@ où ajouter le client. Toute nouvelle table du modèle évite d'en ajouter de no
 
 | # | Question | Réponse recommandée |
 |---|---|---|
-| N1 | Les tables du kit gardent-elles leurs noms (`team_allowlist`, `subject_access_log`…) ou prennent-elles `vsw_` ? | **Préfixe `vsw_`** pour toutes (même logique que Q5) : aucune collision possible le jour où VSW, dans la base partagée avec CSF, passera aux comptes (Q3). Coût : quelques noms à changer dans le code du kit |
-| N2 | `vsw_admin_audit_log` et `vsw_privacy_requests` existent déjà dans VSW : deux tables par rôle, ou fusion ? | **Fusion** sur la forme du kit (§ 7.1) |
-| N3 | VSW passera aux comptes personnels dans une base **partagée avec CSF** : Auth et ses réglages y sont communs (CSF peut avoir besoin des inscriptions publiques) | Vérifier les réglages d'Auth de CSF **avant** Q3 ; si un conflit existe, sortir le CRM de VSW dans sa propre base d'abord (même règle Loi 25 que pour les clients) |
-| N4 | Les 4 formulaires sans préfixe n'ont **aucune** règle d'accès dans les fichiers | `0201` dans le modèle dès le chantier 1 ; vérifier aussi la base de VSW (`get_advisors`) et ouvrir une issue si l'écart est confirmé |
-| N5 | Tables des modules éteints (avis, événements, rendez-vous, facturation) : créées partout ou seulement si le module est allumé ? | **Créées partout** (une seule suite de migrations, mises à jour simples) ; vides si le module est éteint |
-| N6 | Portail : le PDF et l'en-tête de facture lus par le navigateur ou fabriqués par le serveur ? | **Serveur** pour le PDF (aucune ouverture de `vsw_emetteurs`) ; navigateur pour les listes seulement |
-| N7 | Durées de conservation des deux journaux | `subject_access_log` 12 mois, `vsw_admin_audit_log` 24 mois `[à confirmer]` |
+| D1 | Les tables du kit gardent-elles leurs noms (`team_allowlist`, `subject_access_log`…) ou prennent-elles `vsw_` ? | **Préfixe `vsw_`** pour toutes (même logique que Q5) : aucune collision possible le jour où VSW, dans la base partagée avec CSF, passera aux comptes (Q3). Coût : quelques noms à changer dans le code du kit |
+| D2 | `vsw_admin_audit_log` et `vsw_privacy_requests` existent déjà dans VSW : deux tables par rôle, ou fusion ? | **Fusion** sur la forme du kit (§ 7.1) |
+| D3 | VSW passera aux comptes personnels dans une base **partagée avec CSF** : Auth et ses réglages y sont communs (CSF peut avoir besoin des inscriptions publiques) | Vérifier les réglages d'Auth de CSF **avant** Q3 ; si un conflit existe, sortir le CRM de VSW dans sa propre base d'abord (même règle Loi 25 que pour les clients) |
+| D4 | Les 4 formulaires sans préfixe n'ont **aucune** règle d'accès dans les fichiers | `0201` dans le modèle dès le chantier 1 ; vérifier aussi la base de VSW (`get_advisors`) et ouvrir une issue si l'écart est confirmé |
+| D5 | Tables des modules éteints (avis, événements, rendez-vous, facturation) : créées partout ou seulement si le module est allumé ? | **Créées partout** (une seule suite de migrations, mises à jour simples) ; vides si le module est éteint |
+| D6 | Portail : le PDF et l'en-tête de facture lus par le navigateur ou fabriqués par le serveur ? | **Serveur** pour le PDF (aucune ouverture de `vsw_emetteurs`) ; navigateur pour les listes seulement |
+| D7 | Durées de conservation des deux journaux | `vsw_subject_access_log` 12 mois, `vsw_admin_audit_log` 24 mois `[à confirmer]` |
 
 ---
 
@@ -342,4 +344,5 @@ où ajouter le client. Toute nouvelle table du modèle évite d'en ajouter de no
 Colonnes exactes de `vsw_comptes`, `vsw_factures`, `vsw_soumissions`, `vsw_mcp_oauth`, `vsw_avis`, `vsw_evenements`,
 `vsw_inscriptions`, `vsw_prospection` ; liste des déclencheurs (13 selon `CREER-UNE-COPIE.md`) ; présence d'une
 colonne d'archivage dans VSW ; dépendances de `vsw-stagiaires.sql` ; politiques éventuelles de `vsw_avis` et
-`vsw_inscriptions` (la recherche n'en a trouvé qu'une : disponibilités publiques).
+`vsw_inscriptions` (la recherche n'en a trouvé qu'une : disponibilités publiques) ; lieu des scripts d'appel relus
+par le client (PRD P2 : table ou `vsw_settings`).

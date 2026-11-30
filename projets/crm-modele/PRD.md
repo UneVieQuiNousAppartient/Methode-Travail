@@ -7,7 +7,7 @@ Légende de chaque fonction :
 - **Origine** : **VSW** = déjà en service dans le CRM de Vie Solution Web ; **Kit TS** = brique de `kits/crm/ts/`
   (code sans écran) ; **Neuf** = rien n'existe, à construire.
 - **Ch.** = chantier du BRIEF (§ 7) : 0 documents · 1 dépôt modèle · 2 comptes et rôles · 3 commande « nouveau
-  client » et mise à jour des copies · 4 copie MOBOU · 5 portail client.
+  client » et mise à jour des copies · 4 copie de la première cliente · 5 portail client.
 - **Priorité** : **Doit** (sans elle, le modèle ne sert pas) · **Devrait** (important, peut attendre une copie) ·
   **Pourrait** (si le temps et les jetons le permettent).
 
@@ -24,7 +24,7 @@ copie). Mais il reste propre à VSW :
 - l'admin s'ouvre avec **un seul code partagé** (plus une double vérification commune).
 
 Le kit CRM TypeScript a, lui, les comptes d'équipe, les rôles et la Loi 25 côté admin, mais aucun écran. La première
-cliente, MOBOU Comptabilité Plus, attend sa copie.
+cliente attend sa copie.
 
 **Le projet :** sortir du CRM de VSW un **modèle neutre**, y brancher les comptes personnels du kit, ajouter une
 commande « nouveau client » qui fabrique une copie par questions, un portail pour les clients des clients, et un
@@ -49,7 +49,7 @@ Repris du BRIEF (§ 3), rendus vérifiables :
 | O2 | Comptes personnels | 0 code partagé en ligne ; chaque membre a son compte, son rôle et sa double vérification ; journal « qui a fait quoi » et journal d'accès Loi 25 remplis |
 | O3 | Modules allumables | Chaque module éteint : pages, routes, menu, onglets, passage horaire et outils du connecteur disparaissent (test) |
 | O4 | Commande « nouveau client » | Une copie créée de bout en bout par questions ; **aucune** création de compte ni de frais sans le « oui » de Camille |
-| O5 | MOBOU en ligne | 2 comptes personnels (la cliente de MOBOU et Camille), agent `securite` OK, un courriel d'essai reçu |
+| O5 | Copie de la première cliente en ligne | 2 comptes personnels (la première cliente et Camille), agent `securite` OK, un courriel d'essai reçu |
 | O6 | Coût d'une copie suivante | **≤ ≈ 300 k jetons** et **≤ 1 journée** de travail de Camille |
 | O7 | Corrections qui descendent | Une correction faite dans le modèle arrive dans une copie par une PR, sans écraser la marque ni les textes du client |
 
@@ -206,8 +206,10 @@ Repris du BRIEF (§ 3), rendus vérifiables :
 - [ ] Après 5 codes faux en 15 min, le compte est verrouillé 15 min ; le message ne dit pas si le courriel existe.
 - [ ] Un `employe` qui ouvre Réglages, Équipe, Vie privée ou Facturation reçoit **un seul** message « Votre rôle ne
       permet pas cette action » (pas deux, leçon 14).
-- [ ] Inviter un membre crée son compte et envoie le lien ; une invitation non acceptée expire `[à confirmer : délai]`
+- [ ] Inviter un membre crée son compte et envoie le lien ; une invitation non acceptée expire après 7 jours (Q15)
       et peut être renvoyée.
+- [ ] « Mon compte » (sécurité, codes de secours, appareils de confiance, clé du connecteur) est hors de Réglages et
+      ouvert à **tous** les rôles, `employe` compris ; chacun n'y voit que son propre compte.
 - [ ] Chaque action d'écriture (fiche, étape, tâche, facture, réglage, membre, effacement) laisse une ligne dans le
       journal avec l'auteur ; une action absente du catalogue fait échouer un test.
 - [ ] Chaque ouverture de fiche laisse une ligne dans le journal d'accès Loi 25 ; purge périodique active.
@@ -215,7 +217,7 @@ Repris du BRIEF (§ 3), rendus vérifiables :
 
 ### 4.7 Portail client (chantier 5, neuf)
 
-Recommandation (Q2) : **après** la mise en ligne de MOBOU. Première version = factures, soumissions et rendez-vous,
+Recommandation (Q2) : **après** la mise en ligne de la copie de la première cliente. Première version = factures, soumissions et rendez-vous,
 **en lecture** ; documents dans une deuxième étape, car le dépôt de fichiers ouvre le stockage au public (règles
 d'accès du stockage non vérifiées à ce jour).
 
@@ -250,7 +252,7 @@ d'accès du stockage non vérifiées à ce jour).
 | G3 | Réglages › Modules : liste des modules allumés (lecture ; l'interrupteur est dans `modules.ts`) | Neuf | 1 | Devrait |
 | G4 | Réglages › Équipe : membres, rôles, invitations | Neuf (écran) sur Kit TS | 2 | Doit |
 | G5 | Réglages › Vie privée : accès et effacement d'une personne, conservation limitée (`RETENTION_MONTHS`), journaux | VSW (effacement, conservation) + Kit TS (L9, L10) | 2 | Doit |
-| G6 | Réglages › Sécurité (mon compte) : application, appareils de confiance, codes de secours | Kit (écrans JS) traduit en TS | 2 | Doit |
+| G6 | Mon compte (hors Réglages, **tous les rôles**) : application, appareils de confiance, codes de secours, clé du connecteur | Kit (écrans JS) traduit en TS | 2 | Doit |
 | G7 | Export hebdomadaire de la base (copies sur base gratuite, sans sauvegarde automatique) | Neuf | 4 | Doit (base gratuite) |
 
 **Critères d'acceptation — G1, G4 à G7**
@@ -282,7 +284,7 @@ d'accès du stockage non vérifiées à ce jour).
 - [ ] Relancer la commande après une coupure reprend où elle s'était arrêtée, sans créer deux fois la même chose.
 - [ ] Aucun secret de VSW ni d'une autre copie n'est réutilisé (vérifié par comparaison d'empreintes).
 - [ ] La copie produite passe `npm run verify` et l'inventaire de la marque à zéro avant la première PR.
-- [ ] Mesure : la copie suivante après MOBOU coûte ≤ ≈ 300 k jetons et ≤ 1 journée de Camille (noté au suivi).
+- [ ] Mesure : la copie suivante après celle de la première cliente coûte ≤ ≈ 300 k jetons et ≤ 1 journée de Camille (noté au suivi).
 
 ### 4.10 Mise à jour des copies depuis le modèle (chantier 3, neuf)
 
@@ -300,12 +302,12 @@ d'accès du stockage non vérifiées à ce jour).
 - [ ] Un conflit est montré à Camille en mots simples (fichier, ce qui diffère), jamais résolu en silence.
 - [ ] La PR met à jour le fichier de version du modèle de la copie ; rien n'est fusionné sans « fusionne ».
 
-### 4.11 Copie MOBOU (chantier 4)
+### 4.11 Copie de la première cliente (chantier 4)
 
 | ID | Fonction | Origine | Ch. | Priorité |
 |---|---|---|---|---|
-| B1 | Copie MOBOU créée depuis le modèle, base dans une organisation Supabase gratuite au nom de son entreprise | Neuf | 4 | Doit |
-| B2 | Deux comptes personnels : la cliente de MOBOU (`admin`) et Camille (`admin`, ou rôle `[à confirmer]`) | Kit TS | 4 | Doit |
+| B1 | Copie de la première cliente créée depuis le modèle, base dans une organisation Supabase gratuite au nom de son entreprise | Neuf | 4 | Doit |
+| B2 | Deux comptes personnels : la première cliente (`admin`) et Camille (`admin`, ou rôle `[à confirmer]`) | Kit TS | 4 | Doit |
 | B3 | Modules de départ selon `ONBOARDING.md` de VSW (allégée) `[à confirmer]` | VSW | 4 | Doit |
 | B4 | Textes à son nom, approuvés par elle ; jamais « CPA » ni « comptable professionnelle agréée » | Neuf (contenu) | 4 | Doit |
 
@@ -322,7 +324,11 @@ d'accès du stockage non vérifiées à ce jour).
 
 **Loi 25 (protection des renseignements personnels)**
 - Chaque client est **responsable** de ses données ; Camille, qui héberge, est son **sous-traitant** : entente écrite
-  par client (Q4), registre des incidents, effacement et conservation limitée actifs.
+  par client (Q4), registre des incidents (tenu par Camille, hors code, TRD § 7), effacement et conservation
+  limitée actifs.
+- **EFVP** (évaluation des facteurs relatifs à la vie privée) avant la mise en ligne de chaque copie : les données
+  sont transférées hors Québec (Vercel pour l'hébergement, Resend pour les courriels, Anthropic si le module `ia`
+  est allumé) ; l'EFVP du client est faite et notée avant la mise en ligne (accord de la phase 4.3 du plan).
 - Les données de chaque client vivent dans **sa propre base** (jamais le projet partagé avec CSF ni celui de VSW).
 - Journal d'accès (qui a ouvert quelle fiche) et journal des actions dans chaque copie.
 - Consentement jamais précoché ; texte de consentement versionné et enregistré avec chaque demande.
@@ -333,11 +339,11 @@ d'accès du stockage non vérifiées à ce jour).
 
 **LCAP (loi anti-pourriel)**
 - Aucun courriel sans adresse postale et lien de désabonnement ; consentement tacite borné (6 mois pour une demande,
-  2 ans pour un client) ; désabonnement appliqué à toutes les fiches de l'adresse ; accord de vive voix noté, qui ne
+  2 ans pour un client ; un test vérifie qu'aucune relance ne part une fois ce délai passé) ; désabonnement appliqué à toutes les fiches de l'adresse ; accord de vive voix noté, qui ne
   lève jamais un désabonnement.
 
 **Titres réservés et secteurs réglementés**
-- Chaque copie vérifie les titres réservés du métier (ex. MOBOU : jamais « CPA ») ; si un client est du secteur
+- Chaque copie vérifie les titres réservés du métier (ex. la première cliente : jamais « CPA ») ; si un client est du secteur
   financier : règles de l'AMF dans les textes et scripts, revus par la personne responsable de sa conformité.
 
 **Sécurité**
@@ -354,13 +360,14 @@ d'accès du stockage non vérifiées à ce jour).
 
 **Coût**
 - Palier **gros** : accord de Camille avant chaque chantier ; une session et une PR brouillon par chantier.
-- Frais d'hébergement inclus dans le forfait du client (≈ 0 à 15 $ US par mois, chiffré pour MOBOU).
+- Frais d'hébergement inclus dans le forfait du client : ≈ 0 à 15 $ US par mois au départ (plans gratuits, chiffré
+  pour la première cliente), et jusqu'à ≈ 45 $ US par mois avec Supabase Pro et Resend Pro (TRD § 4).
 - IA : clé et plafond mensuel décidés par client ; sans clé, les fonctions IA sont indisponibles, le reste marche.
 
 ## 6. Hors périmètre
 
 - **Option 3** (le client décrit, l'IA fabrique seule).
-- Aucun changement dans le CRM de VSW, sauf correction remontée par PR (et Q3, après MOBOU).
+- Aucun changement dans le CRM de VSW, sauf correction remontée par PR (et Q3, après la copie de la première cliente).
 - Contenu des sites publics des clients : fait dans chaque copie, avec leurs textes.
 - Facturation par abonnement des clients de Camille dans le modèle, colonne « client » (`tenant_id`).
 - Paiement en ligne dans le portail, messagerie entre le client et son entreprise, application mobile.
@@ -389,8 +396,8 @@ bord multi-clients.
 | # | Question | Réponse recommandée |
 |---|---|---|
 | Q1 | Nom et place du dépôt modèle | `CRM-Modele`, privé, dans l'organisation GitHub de Camille |
-| Q2 | Portail client : quoi, et quand pour MOBOU ? | Factures, soumissions et rendez-vous, en lecture, **après** la mise en ligne de MOBOU (chantier 5). Documents dans une 2e étape, après vérification des règles d'accès du stockage |
-| Q3 | Le CRM de VSW passe-t-il aux comptes personnels ? | Oui, **après** MOBOU, par une PR remontée du modèle |
+| Q2 | Portail client : quoi, et quand pour la première cliente ? | Factures, soumissions et rendez-vous, en lecture, **après** la mise en ligne de sa copie (chantier 5). Documents dans une 2e étape, après vérification des règles d'accès du stockage |
+| Q3 | Le CRM de VSW passe-t-il aux comptes personnels ? | Oui, **après** la copie de la première cliente, par une PR remontée du modèle |
 | Q4 | Entente de sous-traitance Loi 25 type : qui la relit ? | Un avocat ou une avocate en protection des renseignements personnels `[à confirmer : qui]` ; Claude prépare un brouillon marqué « à faire relire », jamais utilisé tel quel |
 | Q5 | Noms techniques `vsw_` (tables, dossier `components/vsw`, fichier `vsw.css`) : on les renomme ? | **Non** pour les tables et dossiers (invisibles pour le client, renommer coûte cher et casse les corrections remontées de VSW) ; **oui** pour ce qui se voit : noms des outils du connecteur Claude (`vsw_…` → préfixe tiré de la marque) et nom affiché dans l'application d'authentification |
 | Q6 | Rôle de Camille dans chaque copie | `admin` pendant la mise en place, puis `gestionnaire` `[à confirmer]` une fois la copie remise au client ; chaque accès noté au journal |

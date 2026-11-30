@@ -10,7 +10,7 @@ service tous les jours et sert déjà de gabarit (marque dans `src/config/marque
 `src/config/modules.ts`, mode d'emploi `CREER-UNE-COPIE.md`). Mais il reste propre à VSW : 185 lignes écrivent
 encore la marque en dur, les textes, le contenu et l'habillage sont ceux de VSW, la base est partagée avec CSF, et
 l'admin s'ouvre avec **un seul code partagé**. Le kit CRM TypeScript (`kits/crm/ts/`), lui, a les comptes d'équipe et
-la Loi 25 côté admin, mais aucun écran. La première cliente, MOBOU Comptabilité Plus, attend sa copie.
+la Loi 25 côté admin, mais aucun écran. La première cliente attend sa copie.
 
 ## 2. Publics
 - **Public principal :** Camille (et Claude), qui démarre le CRM d'un nouveau client avec une commande
@@ -30,7 +30,7 @@ la Loi 25 côté admin, mais aucun écran. La première cliente, MOBOU Comptabil
    d'appel et prospection, **portail client** (nouveau). Français par défaut, anglais en module.
 4. Une **commande « nouveau client »** (skill + script) : crée le dépôt depuis le modèle, remplit marque et modules par
    questions, prépare base, hébergement et courriel (chaque création de compte ou de frais attend le « oui » de Camille).
-5. **MOBOU en ligne** sur sa copie : deux comptes personnels (la cliente et Camille), agent `securite` OK, un courriel
+5. **La première cliente en ligne** sur sa copie : deux comptes personnels (la cliente et Camille), agent `securite` OK, un courriel
    d'essai reçu. Mesure : une copie suivante coûte au plus ≈ 300 k jetons et une journée de travail de Camille.
 6. **Une correction faite dans le modèle arrive dans une copie** par une PR (même principe que `methode-a-jour`).
 
@@ -47,16 +47,18 @@ la Loi 25 côté admin, mais aucun écran. La première cliente, MOBOU Comptabil
 
 ## 5. Contraintes et risques
 - **Loi 25 :** chaque client est responsable de ses données ; Camille, qui héberge, est son **sous-traitant** :
-  entente écrite par client, registre des incidents, effacement et conservation limitée actifs, données de chaque client
+  entente écrite par client, registre des incidents (tenu par Camille, hors code), EFVP avant chaque mise en ligne
+  (données transférées hors Québec : Vercel, Resend), effacement et conservation limitée actifs, données de chaque client
   dans **sa propre base** (jamais le projet partagé avec CSF). Le portail ouvre la base au public : risque le plus
   élevé, d'où la double vérification et les règles d'accès testées table par table.
 - **Sécurité :** secrets neufs par copie (aucun repris de VSW), agent `securite` avant chaque mise en ligne,
-  `get_advisors` sur chaque base. Base gratuite (choix MOBOU) = aucune sauvegarde automatique : export hebdomadaire.
+  `get_advisors` sur chaque base. Base gratuite (choix de la première cliente) = aucune sauvegarde automatique : export hebdomadaire.
 - **LCAP :** aucun courriel sans adresse postale et lien de désabonnement. **Titres réservés** (ex. « CPA » pour
-  MOBOU) et AMF si un client est du secteur financier : vérifiés dans les textes de chaque copie.
+  la première cliente) et AMF si un client est du secteur financier : vérifiés dans les textes de chaque copie.
 - **Copies qui divergent :** sans mise à jour par PR, chaque copie devient un projet à part (objectif 6).
 - **Hébergement :** une copie par client, sur les comptes de Camille (équipe Vercel `viesolution`, une organisation
-  Supabase par client, transférable), frais inclus dans le forfait du client (≈ 0 à 15 $ US par mois, chiffré pour MOBOU).
+  Supabase par client, transférable), frais inclus dans le forfait du client : ≈ 0 à 15 $ US par mois au départ (plans
+  gratuits, chiffré pour la première cliente), et jusqu'à ≈ 45 $ US par mois avec Supabase Pro et Resend Pro.
 
 ## 6. Hors périmètre
 - **Option 2** (un seul CRM loué à plusieurs clients) : pas construite. Ce qui la faciliterait plus tard, et qu'on
@@ -74,11 +76,11 @@ la Loi 25 côté admin, mais aucun écran. La première cliente, MOBOU Comptabil
 | 1 | Dépôt modèle sorti de VSW (lots 3, 5, 6 ; marque à zéro ; base neuve) | 0,4-0,6 M |
 | 2 | Comptes personnels et rôles (kit TS lot 2 branché, écrans de connexion), revue `securite` | 0,3-0,5 M |
 | 3 | Commande « nouveau client » + mise à jour des copies | 0,3-0,5 M |
-| 4 | Copie MOBOU et mise en ligne | 0,3-0,5 M |
+| 4 | Copie de la première cliente et mise en ligne | 0,3-0,5 M |
 | 5 | Portail client (comptes clients, règles d'accès, double vérification), revue `securite` | 0,6-1 M |
 | | **Total : 6 chantiers** | **≈ 2,3-3,8 M** |
 
-Ordre proposé : 0 → 1 → 2 → 4 (MOBOU en ligne tôt) → 3 → 5. Chaque chantier : une session, une PR en brouillon.
+Ordre proposé : 0 → 1 → 2 → 4 (première cliente en ligne tôt) → 3 → 5. Chaque chantier : une session, une PR en brouillon.
 
 ## 8. Sources
 `kits/crm/` (README, CATALOGUE, LECONS, `ts/BRIQUE.md`), CHANGELOG 1.7.x « Prochaines étapes », skills `nouveau-crm`
@@ -89,11 +91,11 @@ et `SOCLE-STANDARD.md` de VieSolution-CSF, à relire au chantier 0.
 
 ## 9. Décisions de Camille (2026-11-30) et questions ouvertes
 **Décidé :** base = CRM de VSW ; modules = socle + rendez-vous + factures et soumissions + poste d'appel + portail
-client ; une copie par client sur ses comptes, frais dans le forfait ; premier essai = MOBOU, comptes personnels.
+client ; une copie par client sur ses comptes, frais dans le forfait ; premier essai = la copie de la première cliente, comptes personnels.
 
 **À trancher :**
 1. Nom et place du dépôt modèle (proposé : `CRM-Modele`, privé, organisation de Camille).
 2. Portail client : ce que les clients y voient (proposé : leurs factures, soumissions, rendez-vous et documents).
-   MOBOU en a-t-elle besoin dès le départ, ou après sa mise en ligne (recommandé : après, chantier 5) ?
-3. Le CRM de VSW passe-t-il lui aussi aux comptes personnels (recommandé : oui, après MOBOU) ?
+   La première cliente en a-t-elle besoin dès le départ, ou après sa mise en ligne (recommandé : après, chantier 5) ?
+3. Le CRM de VSW passe-t-il lui aussi aux comptes personnels (recommandé : oui, après la copie de la première cliente) ?
 4. Entente de sous-traitance Loi 25 type, à faire relire (par qui ?).
