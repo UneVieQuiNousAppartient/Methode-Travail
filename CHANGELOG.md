@@ -5,6 +5,27 @@ Version courante : fichier `VERSION`. Chaque projet note la version reçue dans 
 Numérotation : majeure = changement qui demande de refaire l'installation ; mineure = ajout ;
 correctif = précision de texte.
 
+## 1.7.2 — 2026-12-03 — Les agents de travail vont jusqu'au bout (limites de tours)
+
+Demande de Camille (3 déc. 2026) : « que les agents fassent les tâches jusqu'au bout ». Constat sur le CRM modèle :
+5 arrêts sur 5 phases, toujours à la limite de tours (`ux-agent` 25, `data-agent` 35, `data-architect` 15), alors
+qu'une phase réelle demande 60 à 140 actions ; chaque reprise recoûte des jetons.
+
+### Changé
+- `maxTurns` : `ux-agent`, `data-agent`, `ai-agent` → **100** ; `product-manager`, `data-architect`,
+  `solution-architect`, `ux-designer`, `tech-lead`, `orchestrateur` → **40**. Revues inchangées (`qa-agent` 45,
+  `securite` 40, `revue-integration` 40, `prompt-agent` 4).
+- `docs/methode/agent-workflow-details.md` § 8 : les limites et leur raison ; la discipline reste (commit après chaque
+  étape, rapport avant la limite).
+
+### Passer de 1.7.1 à 1.7.2
+1. Remplacer la ligne `maxTurns:` des 9 fichiers d'agents ci-dessus par la valeur du modèle (garder une valeur plus
+   haute si le projet en a déjà une).
+2. Ajouter le paragraphe « Limites par agent » au § 8 de `docs/methode/agent-workflow-details.md`.
+3. « Méthode : version 1.7.2 » dans `docs/ETAT-ACTUEL.md`. Effet à la session suivante (les agents se chargent au
+   démarrage).
+Coût attendu : ≈ 10 k par projet.
+
 ## 1.7.1 — 2026-11-26 — Allègement du contexte (conseils officiels d'Anthropic)
 
 Demande de Camille (25 nov. 2026) : « cette méthode est efficace ? cela suit les règles d'Anthropic ? ». Vérification

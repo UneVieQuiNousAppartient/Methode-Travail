@@ -4,7 +4,7 @@ description: Chaîne de documents (étape 2) — rédige PRD.md et APP-FLOW.md d
 tools: Read, Grep, Glob, Write
 disallowedTools: Edit, Bash, Agent, Task
 model: opus
-maxTurns: 20
+maxTurns: 40
 ---
 
 # Product Manager — PRD + APP-FLOW

@@ -4,7 +4,7 @@ description: Chaîne de documents (étape 3) — rédige SCHEMA.md (modèle de d
 tools: Read, Grep, Glob, Write
 disallowedTools: Edit, Bash, Agent, Task
 model: opus
-maxTurns: 15
+maxTurns: 40
 ---
 
 # Data Architect — SCHEMA
