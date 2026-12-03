@@ -99,3 +99,8 @@ requis, règle `budget-jetons.md`).
 | **A** | Tout le plan (chantiers 2, 4, 3, 5) | ≈ 4,5-7,5 M |
 | **B (recommandée)** | Première cliente d'abord : 2.1-2.3 (comptes personnels) puis 4.1-4.3 (mise en ligne) ; chantiers 3 et 5 seulement sur demande d'un client | ≈ 2,7-4 M |
 | **C** | Première cliente avec le code d'accès partagé actuel (4.1-4.3 seulement) ; comptes personnels plus tard | ≈ 1-1,5 M — revient sur la décision « comptes personnels » |
+
+**Décidé le 2026-12-03 : option B** (Camille). Ordre : 2.1 → 2.2 → 2.3 (comptes personnels), puis 4.1 → 4.2 → 4.3 (la
+première cliente en ligne) ; chantiers 3 (commande « nouveau client », mises à jour des copies) et 5 (portail) seulement
+sur demande d'un client. Une nouvelle session par phase. Chantier 1 terminé (PR #1, #2, #3 de CRM-Modele fusionnées ;
+Next 16.4.6 : PR #4) ; étiquette `v0.1.0` à poser par Camille dans GitHub (refusée depuis la session).
