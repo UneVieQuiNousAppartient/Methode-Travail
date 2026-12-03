@@ -3,7 +3,7 @@ name: ai-agent
 description: Prompts Claude, cache, coût IA, garde-fous des contenus générés
 tools: Read, Edit, Grep, Bash, WebFetch
 model: opus
-maxTurns: 25
+maxTurns: 100
 memory: project
 ---
 

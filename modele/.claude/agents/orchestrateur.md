@@ -3,7 +3,7 @@ name: orchestrateur
 description: Point d'entrée pour toute tâche de développement multi-domaine du projet
 tools: Read, Grep, Bash
 model: opus
-maxTurns: 20
+maxTurns: 40
 memory: project
 ---
 

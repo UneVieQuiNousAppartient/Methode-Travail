@@ -130,6 +130,14 @@ agent, message de suite), il ne se relance pas à froid. Anthropic le rappelle :
 jetons (il recollecte le contexte) et déléguer ne rend pas la réponse meilleure — on délègue pour le parallèle, pour
 garder une sortie longue hors de la conversation, ou pour un relecteur qui n'a pas vu le code s'écrire.
 
+**Limites par agent (1.7.2, demande de Camille du 2026-12-03 : « que les agents fassent les tâches jusqu'au bout »)** :
+agents qui font le travail (`ux-agent`, `data-agent`, `ai-agent`) **100 tours** ; agents de documents
+(`product-manager`, `data-architect`, `solution-architect`, `ux-designer`, `tech-lead`) et `orchestrateur` **40** ;
+revues inchangées (`qa-agent` 45, `securite` et `revue-integration` 40, `prompt-agent` 4). Constat (CRM modèle, déc.
+2026) : une phase réelle demande 60 à 140 actions ; avec 25 ou 35 tours, les agents s'arrêtaient 5 fois sur 5 avant la
+fin, et chaque reprise recoûtait des jetons. La limite plus haute ne remplace pas la discipline : le prompt demande un
+commit après chaque étape, et le rapport avant la limite.
+
 **Agents du modèle** :
 - Reformulation : `prompt-agent`.
 - Conception (documents seulement, skill `nouveau-projet`) : `product-manager`, `data-architect`,

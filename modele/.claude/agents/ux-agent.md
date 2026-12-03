@@ -9,7 +9,7 @@ tools: Read, Edit, Grep, Bash, Skill
 # reste Opus par défaut : le changement est une décision par projet, écrite ici avec sa raison (budget-jetons.md).
 skills: [web-design-guidelines]
 model: opus
-maxTurns: 25
+maxTurns: 100
 memory: project
 ---
 

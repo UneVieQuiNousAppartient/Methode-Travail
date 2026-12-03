@@ -3,7 +3,7 @@ name: data-agent
 description: Schéma de données, migrations, règles d'accès (RLS), requêtes
 tools: Bash, Read, Edit, Grep
 model: opus
-maxTurns: 35
+maxTurns: 100
 memory: project
 ---
 

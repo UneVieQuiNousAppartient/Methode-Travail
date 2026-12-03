@@ -4,7 +4,7 @@ description: Chaîne de documents (étape 6) — rédige IMPLEMENTATION-PLAN.md 
 tools: Read, Grep, Glob, Write
 disallowedTools: Edit, Bash, Agent, Task
 model: opus
-maxTurns: 20
+maxTurns: 40
 ---
 
 # Tech Lead — IMPLEMENTATION-PLAN

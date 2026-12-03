@@ -4,7 +4,7 @@ description: Chaîne de documents (étape 4) — rédige TRD.md (architecture te
 tools: Read, Grep, Glob, Write
 disallowedTools: Edit, Bash, Agent, Task
 model: opus
-maxTurns: 20
+maxTurns: 40
 ---
 
 # Solution Architect — TRD
