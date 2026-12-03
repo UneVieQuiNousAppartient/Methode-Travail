@@ -78,3 +78,24 @@ phase 1.1 du plan.
 | IMPLEMENTATION-PLAN | 100-250 k | ≈ 163 k |
 | Revue croisée | 60-150 k | ≈ 171 k |
 | **Total** | **≈ 0,5-1,2 M** | **≈ 1,07 M** |
+
+## Budget revu après le chantier 1 (2026-12-03, demandé par Camille)
+
+**Réel du chantier 1** (phases 1.1 à 1.3, avec reprises, revues et corrections) : ≈ 2,0 M, pour 0,83 M au plan
+(**≈ × 2,4**). Causes : arrêts à la limite d'usage et de tours (reprises), vérifications complètes relancées, revues
+qui trouvent des correctifs, travail découvert (pages vitrines, droits par défaut, CI invalide), session principale
+devenue très longue (chaque message relit tout).
+
+**Reste au plan** (2.1 à 5.2, sans 5.3 reportée) : ≈ 3,2 M estimés. Au même rythme : ≈ 7,5 M. Avec les parades
+ci-dessous : ≈ 4,5-5 M.
+
+**Parades** : une nouvelle session par phase (la principale reste courte) ; un agent par phase avec assez de tours et
+des commits fréquents ; une seule revue `qa-agent` par phase, `securite` seulement aux phases d'accès (2.1, 2.3, 5.1) ;
+un seul passage de vérification, le reste au suivi ; Sonnet pour l'exécution d'écrans déjà approuvés (accord de Camille
+requis, règle `budget-jetons.md`).
+
+| Option | Contenu | Estimation réaliste |
+|---|---|---|
+| **A** | Tout le plan (chantiers 2, 4, 3, 5) | ≈ 4,5-7,5 M |
+| **B (recommandée)** | Première cliente d'abord : 2.1-2.3 (comptes personnels) puis 4.1-4.3 (mise en ligne) ; chantiers 3 et 5 seulement sur demande d'un client | ≈ 2,7-4 M |
+| **C** | Première cliente avec le code d'accès partagé actuel (4.1-4.3 seulement) ; comptes personnels plus tard | ≈ 1-1,5 M — revient sur la décision « comptes personnels » |
