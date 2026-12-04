@@ -5,6 +5,27 @@ Version courante : fichier `VERSION`. Chaque projet note la version reçue dans 
 Numérotation : majeure = changement qui demande de refaire l'installation ; mineure = ajout ;
 correctif = précision de texte.
 
+## 1.7.3 — 2026-12-04 — Coûts par client et formulaire « nouveau client »
+
+Demande de Camille (4 déc. 2026) : « mieux utiliser Vercel et Supabase pour limiter les frais » et « un formulaire
+pour mieux s'organiser, simplifier les processus ».
+
+### Ajouté
+- `docs/methode/couts-par-client.md` : où créer chaque service (GitHub, Vercel, Supabase, Resend, domaine, Google,
+  Anthropic), au nom de qui, à quel plan ; arbre de décision Supabase (gratuit d'abord, une base par client, jamais
+  partagée) ; revue trimestrielle des frais. Prix `[à vérifier]` à chaque client.
+- `docs/methode/FORMULAIRE-NOUVEAU-CLIENT.md` : partie A à envoyer au client (entreprise, image, textes, fonctions du
+  CRM, équipe, Loi 25), partie B interne (décisions, comptes créés, mise en ligne, coûts réels).
+
+### Changé
+- Skill `client-onboarding` : part du formulaire et renvoie à la fiche de coûts.
+
+### Passer de 1.7.2 à 1.7.3
+1. Copier les deux fichiers dans `docs/methode/` du projet.
+2. Reprendre les deux changements de `.claude/skills/client-onboarding/SKILL.md` (introduction et § 2).
+3. « Méthode : version 1.7.3 » dans `docs/ETAT-ACTUEL.md`.
+Coût attendu : ≈ 5 k par projet.
+
 ## 1.7.2 — 2026-12-03 — Les agents de travail vont jusqu'au bout (limites de tours)
 
 Demande de Camille (3 déc. 2026) : « que les agents fassent les tâches jusqu'au bout ». Constat sur le CRM modèle :
