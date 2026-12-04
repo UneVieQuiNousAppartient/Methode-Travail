@@ -17,7 +17,7 @@ Un seul formulaire par client, rempli au démarrage (skill `client-onboarding`),
 |---|---|
 | Nom de l'entreprise (tel qu'il doit paraître) | |
 | Secteur, métier | |
-| Titre professionnel réservé ou ordre (ex. CPA, AMF) ? Lequel | |
+| Titre réservé, ordre ou inscription (ex. ordre des CPA, inscription à l'AMF) ? Lequel | |
 | Adresse postale (obligatoire dans chaque courriel, loi anti-pourriel) | |
 | Courriel et téléphone à afficher sur le site | |
 | Domaine actuel (ex. `monentreprise.ca`) ou à acheter | |
@@ -52,7 +52,7 @@ Cocher ce qui vous sert. Tout est déjà construit ; ce qui n'est pas coché res
 | Soumissions signées en ligne | ☐ | Exige les factures |
 | Poste d'appel et prospection | ☐ | |
 | IA (« Rédiger avec l'IA », résumés) | ☐ | Petit coût mensuel en plus |
-| Blogue, avis, événements, anglais | ☐ | Lesquels : ________ |
+| Blogue, avis, événements, anglais, bulle de clavardage | ☐ | Lesquels : ________ |
 
 ### A5. Votre équipe
 | Prénom | Rôle (admin / gestionnaire / employé) | Courriel de connexion |
@@ -98,7 +98,7 @@ Chaque personne a son compte et un code à 6 chiffres sur son téléphone (appli
 ### B3. Mise en ligne — liste à cocher
 | Étape | Fait le |
 |---|---|
-| Marque et modules remplis (`src/config/marque.ts`, `modules.ts`) | |
+| Marque et modules remplis (CRM modèle : `src/config/marque.ts`, `src/config/modules.ts`) | |
 | Maquette du thème validée par le client | |
 | Migrations appliquées par Camille | |
 | Secrets entrés dans Vercel et GitHub (dont l'export hebdomadaire) | |

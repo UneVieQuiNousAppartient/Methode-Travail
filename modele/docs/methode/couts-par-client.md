@@ -1,16 +1,16 @@
 # Coûts par client — quoi créer, au nom de qui, à quel plan
 
-Demande de Camille (4 déc. 2026) : « mieux utiliser Vercel et Supabase pour limiter les frais » et « mieux s'organiser
-pour simplifier les processus ». Se lit avec le formulaire `FORMULAIRE-NOUVEAU-CLIENT.md` (même dossier), rempli pour
+Demande de Camille (4 déc. 2026) : « mieux utiliser Vercel et Supabase pour limiter les frais » et « un formulaire pour mieux
+s'organiser, simplifier les processus ». Se lit avec le formulaire `FORMULAIRE-NOUVEAU-CLIENT.md` (même dossier), rempli pour
 chaque client par la skill `client-onboarding`.
 
-**Prix relevés le 2026-12-04, de mémoire et sur les pages des fournisseurs : `[à vérifier]` à chaque nouveau client**
+**Prix et limites relevés le 2026-12-04, de mémoire et sur les pages des fournisseurs : `[à vérifier]` à chaque nouveau client**
 (les offres changent). En dollars américains, par mois, sauf mention.
 
 ## 1. Règles qui ne changent pas
 
 1. **Une base par client, jamais partagée** entre deux clients (Loi 25 : chaque client est responsable de ses données ;
-   une fuite ne doit toucher qu'un client ; transfert possible s'il part). Même entre clients de la famille.
+   une fuite ne doit toucher qu'un client ; transfert possible s'il part). Même entre deux clients proches (famille, amis).
 2. **Le moins cher qui reste sûr** : plan gratuit d'abord ; payant seulement quand une limite est atteinte ou qu'un
    besoin réel l'exige (inscrit au formulaire, partie B).
 3. **Aucune création de compte ni de frais sans le « oui » de Camille** ; Claude prépare, Camille clique.
@@ -35,7 +35,7 @@ Vercel « Hobby » (gratuit) est réservé à un usage **non commercial** : un s
 ## 3. Supabase : l'arbre de décision
 
 1. **Le client a-t-il besoin de sauvegardes quotidiennes ou d'une base toujours éveillée** (beaucoup de données,
-   activité critique) ? → oui : base dans l'**organisation Pro de Camille** (≈ 10 $ par mois en plus), refacturée.
+   activité critique) ? → oui : base dans l'**organisation Pro de Camille** (≈ 10 $ par mois en plus), compris dans son forfait.
 2. Sinon → **plan gratuit** :
    - Supabase limite les bases gratuites **par personne** (propriétaire ou administrateur), toutes organisations
      confondues — **≈ 2 bases gratuites** `[à vérifier sur la page des prix]`.
@@ -63,4 +63,4 @@ Vercel « Hobby » (gratuit) est réservé à un usage **non commercial** : un s
 | Supabase gratuit (+ export hebdomadaire) | 0 $ |
 | Resend gratuit | 0 $ |
 | Domaine | ≈ 2-3 $ CA (≈ 30 $ CA par an) |
-| **Total** | **≈ 0-3 $** ; ≈ 45 $ au plus avec Supabase Pro, Resend Pro et l'IA |
+| **Total** | **≈ 0-3 $** ; ≈ 45 $ US au plus avec Supabase Pro (10), Resend Pro (20) et l'IA (≈ 10), plus le domaine |
