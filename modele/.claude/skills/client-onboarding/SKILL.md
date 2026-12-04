@@ -13,7 +13,8 @@ effort: medium
 
 > **Modèle `methode-travail`** : les chemins, pages et numéros d'issues cités ci-dessous viennent de VieSolution, à titre d'exemple. Les remplacer par ceux du projet à l'installation.
 
-Produit `docs/projets/<slug-client>/ONBOARDING.md` (1 à 2 pages), puis
+Produit `docs/projets/<slug-client>/ONBOARDING.md` (1 à 2 pages) **à partir du formulaire
+`docs/methode/FORMULAIRE-NOUVEAU-CLIENT.md`** (partie A envoyée au client, partie B interne), puis
 propose d'enchaîner sur `nouveau-projet`. **Aucun secret** dans ce fichier ni
 dans le dépôt : on note **où** est un accès, jamais sa valeur.
 
@@ -25,6 +26,9 @@ langue(s) du public, contraintes réglementaires (AMF si services financiers,
 Loi 25 toujours au Québec).
 
 ## 2. Accès — liste à cocher
+Où créer chaque compte, au nom de qui et à quel plan (le moins cher qui reste sûr, une base par client) :
+`docs/methode/couts-par-client.md`. Les choix vont dans la partie B du formulaire.
+
 | Accès | Qui le donne | Où il est rangé | Statut |
 |---|---|---|---|
 | Dépôt GitHub (ou création) | | | ⏳ |
